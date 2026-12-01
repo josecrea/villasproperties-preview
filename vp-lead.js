@@ -256,7 +256,7 @@ window.VPLead = (function () {
   var PATRON_INFORME = /\/assets\/informes\/[^?#]+\.pdf(?:[?#]|$)/i;
   var MIN_DIGITOS_TEL = 9;
   var TEXTO_PERMISO = 'Acepto que Villa\'s Properties (VILLVERG SL) me envíe '
-    + 'este informe y la newsletter quincenal del mercado del sur de Tenerife '
+    + 'este informe y la newsletter mensual del mercado del sur de Tenerife '
     + 'por email o WhatsApp. Puedo darme de baja cuando quiera.';
 
   var yaDejoContacto = false;   // solo en memoria: ver arriba
@@ -362,7 +362,7 @@ window.VPLead = (function () {
           '«' + TEXTO_PERMISO + '»',
           'Fecha: ' + new Date().toISOString(),
           '',
-          'Alta para la lista de la newsletter quincenal.',
+          'Alta para la lista de la newsletter mensual.',
         ].filter(function (l) { return l !== null; }).join('\n'),
       });
 
