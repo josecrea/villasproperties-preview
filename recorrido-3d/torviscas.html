@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Recorrido 3D · Piso en Torviscas (Costa Adeje) · Villa's Properties</title>
+<meta name="description" content="Camina por el piso de Torviscas en 3D desde el móvil: salón con terraza, cocina, dos dormitorios y baño. Recreación orientativa a partir del plano.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5f8075">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#e9ece8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2a26}
+  #escena{position:fixed;inset:0;touch-action:none}
+  .barra{position:fixed;left:0;right:0;top:0;padding:10px 14px;background:rgba(255,255,255,.88);backdrop-filter:blur(6px);display:flex;align-items:center;gap:10px;z-index:3}
+  .barra b{font-size:15px}.barra small{color:#5f6b66}
+  .barra a{margin-left:auto;background:#5f8075;color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px;white-space:nowrap}
+  #estancia{position:fixed;left:50%;top:58px;transform:translateX(-50%);background:rgba(31,42,38,.78);color:#fff;padding:6px 12px;border-radius:20px;font-size:14px;z-index:3}
+  #plano{position:fixed;right:10px;bottom:10px;width:120px;height:200px;background:rgba(255,255,255,.9);border-radius:8px;z-index:3}
+  .mando{position:fixed;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px;z-index:3}
+  .mando button{border:0;border-radius:10px;background:rgba(255,255,255,.9);font-size:22px;color:#1f2a26}
+  .mando button:active{background:#5f8075;color:#fff}
+  #ayuda{position:fixed;inset:0;background:rgba(31,42,38,.72);color:#fff;display:flex;align-items:center;justify-content:center;z-index:5;text-align:center;padding:24px}
+  #ayuda div{max-width:360px;line-height:1.45}#ayuda button{margin-top:14px;padding:10px 18px;border:0;border-radius:8px;background:#fff;color:#1f2a26;font-size:16px}
+  .nota{position:fixed;left:12px;right:142px;bottom:132px;font-size:11px;color:#5f6b66;z-index:3}
+</style>
+</head>
+<body>
+<div class="barra"><div><b>Piso en Torviscas · 68 m²</b><br><small>Recorrido 3D · Costa Adeje</small></div><a href="../contact.html?ref=torviscas-3d">Reservar visita</a></div>
+<div id="estancia">Entrada</div>
+<canvas id="escena"></canvas>
+<canvas id="plano" width="120" height="200"></canvas>
+<div class="mando">
+  <span></span><button data-k="adelante" aria-label="Avanzar">▲</button><span></span>
+  <button data-k="izq" aria-label="Girar a la izquierda">⟲</button><button data-k="atras" aria-label="Retroceder">▼</button><button data-k="der" aria-label="Girar a la derecha">⟳</button>
+</div>
+<p class="nota">Recreación orientativa hecha a partir del plano; medidas y mobiliario aproximados. Lo que vale es la visita.</p>
+<div id="ayuda"><div><b>Camina por la casa</b><br>Arrastra el dedo por la pantalla para mirar alrededor y usa las flechas para andar. En el ordenador: ratón y teclas W A S D.<br><button id="empezar">Empezar</button></div></div>
+
+<script type="module">
+import * as THREE from '../vendor/three/three.module.min.js';
+
+// Plano (metros). x = ancho (0 a la izquierda, entrada), z = fondo (0 = fachada de la terraza).
+// Medidas aproximadas sacadas del boceto de 68 m² (15-nov-2026).
+const H = 2.6, G = 0.12;               // altura y grosor de muro
+const ANCHO = 6.5, FONDO = 10.5;       // vivienda
+const ESTANCIAS = [
+  {n:'Terraza',   x0:0,   x1:ANCHO, z0:-3.2, z1:0,    suelo:0xcfc6b8},
+  {n:'Salón',     x0:0,   x1:3.5,   z0:0,    z1:5.6,  suelo:0xd9c7a8},
+  {n:'Cocina',    x0:0,   x1:3.4,   z0:5.6,  z1:10.5, suelo:0xcfd3d1},
+  {n:'Dormitorio 1', x0:3.5, x1:ANCHO, z0:0,  z1:4.0,  suelo:0xd9c7a8},
+  {n:'Baño',      x0:4.0, x1:ANCHO, z0:4.0,  z1:5.8,  suelo:0xe6e9ea},
+  {n:'Dormitorio 2', x0:3.4, x1:ANCHO, z0:5.8, z1:8.2, suelo:0xd9c7a8},
+];
+// Muros [x0,z0,x1,z1] con huecos {pos, ancho, tipo}: puerta 0.8 m, ventana, corredera.
+const MUROS = [
+  {a:[0,0,ANCHO,0], huecos:[{c:1.75,w:2.2,t:'corredera'},{c:5.0,w:1.2,t:'ventana'}]}, // fachada a la terraza
+  {a:[0,0,0,FONDO], huecos:[{c:9.0,w:0.9,t:'puerta'}]},                               // entrada
+  {a:[0,FONDO,3.4,FONDO], huecos:[]},
+  {a:[ANCHO,0,ANCHO,8.2], huecos:[]},
+  {a:[3.4,8.2,ANCHO,8.2], huecos:[{c:5.0,w:1.0,t:'ventana'}]},                        // dormitorio 2 al patio comunitario
+  {a:[3.4,8.2,3.4,FONDO], huecos:[]},
+  {a:[3.5,0,3.5,4.0], huecos:[{c:3.4,w:0.8,t:'puerta'}]},                             // salón | dormitorio 1
+  {a:[3.5,4.0,ANCHO,4.0], huecos:[]},
+  {a:[4.0,4.0,4.0,5.8], huecos:[{c:4.9,w:0.8,t:'puerta'}]},                           // baño
+  {a:[3.4,5.8,ANCHO,5.8], huecos:[]},
+  {a:[3.4,5.8,3.4,8.2], huecos:[{c:7.0,w:0.8,t:'puerta'}]},                           // dormitorio 2
+  {a:[3.5,4.0,3.5,5.8], huecos:[{c:5.1,w:0.8,t:'puerta'}]},                           // paso al pasillo
+];
+
+const lienzo = document.getElementById('escena');
+const render = new THREE.WebGLRenderer({canvas:lienzo, antialias:true});
+render.setPixelRatio(Math.min(devicePixelRatio,2));
+const escena = new THREE.Scene();
+escena.background = new THREE.Color(0xbfd8e6);
+escena.fog = new THREE.Fog(0xbfd8e6, 12, 30);
+const cam = new THREE.PerspectiveCamera(70, 1, 0.05, 60);
+escena.add(new THREE.HemisphereLight(0xffffff, 0x8a7f70, 1.1));
+const sol = new THREE.DirectionalLight(0xfff2dc, 1.4); sol.position.set(-4, 9, -8); escena.add(sol);
+
+const mat = (c, o={}) => new THREE.MeshStandardMaterial({color:c, roughness:.85, ...o});
+const caja = (w,h,d,m,x,y,z) => { const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); b.position.set(x,y,z); escena.add(b); return b; };
+
+for (const e of ESTANCIAS) caja(e.x1-e.x0, .02, e.z1-e.z0, mat(e.suelo), (e.x0+e.x1)/2, -.01, (e.z0+e.z1)/2);
+caja(ANCHO+.4, .1, 3.3, mat(0x9aa5a0), ANCHO/2, -.06, -1.6); // losa de la terraza
+caja(ANCHO, 1.0, .06, mat(0xffffff,{transparent:true,opacity:.35}), ANCHO/2, .5, -3.2); // barandilla de vidrio
+
+const blanco = mat(0xf4f1ea), vidrio = mat(0x9fc6d8,{transparent:true,opacity:.35,metalness:.1});
+const colisiones = [];
+for (const m of MUROS) {
+  const [x0,z0,x1,z1] = m.a, horiz = z0===z1, L = horiz ? x1-x0 : z1-z0, base = horiz ? x0 : z0;
+  const tramos = []; let p = 0;
+  for (const h of [...m.huecos].sort((a,b)=>a.c-b.c)) {
+    const i = h.c - base - h.w/2;
+    tramos.push([p, i, 0, H]);
+    const alto = h.t==='puerta' ? 2.1 : h.t==='corredera' ? 2.2 : 1.1;
+    const bajo = h.t==='ventana' ? 1.0 : 0;
+    if (bajo>0) tramos.push([i, i+h.w, 0, bajo]);
+    tramos.push([i, i+h.w, bajo+alto, H]);
+    if (h.t!=='puerta') tramos.push([i, i+h.w, bajo, bajo+alto, 'vidrio']);
+    p = i + h.w;
+  }
+  tramos.push([p, L, 0, H]);
+  for (const [a,b,y0,y1,tipo] of tramos) {
+    if (b-a < .01 || y1-y0 < .01) continue;
+    const c = base + (a+b)/2, w = b-a, y = (y0+y1)/2, alto = y1-y0;
+    const g = tipo==='vidrio' ? .02 : G;
+    const muro = horiz ? caja(w, alto, g, tipo==='vidrio'?vidrio:blanco, c, y, z0) : caja(g, alto, w, tipo==='vidrio'?vidrio:blanco, x0, y, c);
+    if (y0 < 1.5) colisiones.push(new THREE.Box3().setFromObject(muro).expandByScalar(.18));
+  }
+}
+// Mobiliario sencillo: da escala y dice para qué es cada estancia.
+const madera = mat(0x9c7a55), tela = mat(0x6d8a80), encimera = mat(0xe8e6e0), cama = mat(0xffffff);
+caja(2.2,.45,.9, tela, 1.6,.22,3.9); caja(.9,.4,.9, tela, .6,.2,2.4);            // sofá y sillón
+caja(1.2,.4,.6, madera, 1.6,.2,2.6);                                              // mesa baja
+caja(1.4,.75,.8, madera, 2.4,.37,1.1);                                            // mesa comedor
+caja(.6,.9,3.2, encimera, 3.05,.45,7.6); caja(.6,1.9,.65, mat(0xdfe3e2), 3.05,.95,9.6); // cocina y nevera
+caja(1.6,.5,2.0, cama, 5.0,.25,1.3); caja(1.6,.9,.08, madera, 5.0,.45,.2);        // dormitorio 1
+caja(1.4,.5,2.0, cama, 5.2,.25,7.0);                                              // dormitorio 2
+caja(.7,.5,1.6, mat(0xffffff), 5.9,.25,4.95); caja(.5,.8,.4, mat(0xffffff), 4.4,.4,4.3); // baño
+caja(2.4,.4,.9, mat(0x55625d), 2.0,.2,-1.8);                                      // banco de terraza
+
+// Cámara a ojos de persona (1,62 m), en la entrada mirando al salón.
+const yo = {x:.7, z:9.0, giro:Math.PI, cabeceo:0};
+const teclas = {};
+const chocaria = (x,z) => colisiones.some(b => x>b.min.x && x<b.max.x && z>b.min.z && z<b.max.z);
+function mover(dt){
+  let v=0, g=0;
+  if (teclas.adelante||teclas.w||teclas.arrowup) v+=1.4;
+  if (teclas.atras||teclas.s||teclas.arrowdown) v-=1.4;
+  if (teclas.izq||teclas.a||teclas.arrowleft) g+=1.6;
+  if (teclas.der||teclas.d||teclas.arrowright) g-=1.6;
+  yo.giro += g*dt;
+  const nx = yo.x - Math.sin(yo.giro)*v*dt, nz = yo.z - Math.cos(yo.giro)*v*dt;
+  if (!chocaria(nx, yo.z) && nx>-.2 && nx<ANCHO+.2) yo.x = nx;
+  if (!chocaria(yo.x, nz) && nz>-3.0 && nz<FONDO) yo.z = nz;
+}
+addEventListener('keydown', e => teclas[e.key.toLowerCase()] = true);
+addEventListener('keyup', e => teclas[e.key.toLowerCase()] = false);
+for (const b of document.querySelectorAll('.mando button')) {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); teclas[k]=true; });
+  for (const ev of ['pointerup','pointerleave','pointercancel']) b.addEventListener(ev, () => teclas[k]=false);
+}
+let arrastre = null;
+lienzo.addEventListener('pointerdown', e => arrastre = {x:e.clientX, y:e.clientY});
+addEventListener('pointerup', () => arrastre = null);
+addEventListener('pointermove', e => {
+  if (!arrastre) return;
+  yo.giro += (e.clientX-arrastre.x)*.005;
+  yo.cabeceo = Math.max(-.7, Math.min(.7, yo.cabeceo + (e.clientY-arrastre.y)*.004));
+  arrastre = {x:e.clientX, y:e.clientY};
+});
+document.getElementById('empezar').onclick = () => document.getElementById('ayuda').remove();
+
+const etiqueta = document.getElementById('estancia');
+const plano = document.getElementById('plano').getContext('2d');
+function dibujarPlano(){
+  const s = 120/7.2, ox = 6, oz = 3.4*s + 4;
+  plano.clearRect(0,0,120,200);
+  for (const e of ESTANCIAS) { plano.fillStyle = e.n==='Terraza' ? '#dcd6cc' : '#efe7d8'; plano.fillRect(ox+e.x0*s, oz+e.z0*s, (e.x1-e.x0)*s, (e.z1-e.z0)*s); plano.strokeStyle='#9aa'; plano.strokeRect(ox+e.x0*s, oz+e.z0*s, (e.x1-e.x0)*s, (e.z1-e.z0)*s); }
+  plano.fillStyle='#5f8075'; plano.beginPath(); plano.arc(ox+yo.x*s, oz+yo.z*s, 4, 0, 7); plano.fill();
+  plano.strokeStyle='#5f8075'; plano.beginPath(); plano.moveTo(ox+yo.x*s, oz+yo.z*s); plano.lineTo(ox+(yo.x-Math.sin(yo.giro)*.9)*s, oz+(yo.z-Math.cos(yo.giro)*.9)*s); plano.stroke();
+}
+function donde(){
+  const e = ESTANCIAS.find(e => yo.x>=e.x0 && yo.x<=e.x1 && yo.z>=e.z0 && yo.z<=e.z1);
+  return e ? e.n : (yo.z>8.2 && yo.x<1.2 ? 'Entrada' : 'Pasillo');
+}
+function ajustar(){ const w=innerWidth, h=innerHeight; render.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+addEventListener('resize', ajustar); ajustar();
+let antes = performance.now();
+render.setAnimationLoop(t => {
+  const dt = Math.min(.05, (t-antes)/1000); antes = t;
+  mover(dt);
+  cam.position.set(yo.x, 1.62, yo.z);
+  cam.rotation.set(yo.cabeceo, yo.giro, 0, 'YXZ');
+  etiqueta.textContent = donde();
+  dibujarPlano();
+  render.render(escena, cam);
+});
+</script>
+</body>
