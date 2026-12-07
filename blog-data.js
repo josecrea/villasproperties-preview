@@ -4,6 +4,17 @@
    producción; el resto son artículos propios de la V2 con datos de mercado. */
 window.VP_POSTS = [
   {
+    slug: 'post-newsletter-sur-de-tenerife-2026-12-07.html',
+    category: 'Mercado',
+    title: "Granadilla sube un 12 % en un año: el sur de Tenerife en cifras",
+    dek: "Granadilla, Playa San Juan y San Isidro superan el 11 % anual. Qué significa para quien vende y para quien compra o invierte en el sur de Tenerife.",
+    date: '2026-12-07',
+    read: '4 min',
+    accent: 'atlantic',
+    figure: 'chart',
+    featured: true,
+  },
+  {
     slug: 'post-newsletter-sur-de-tenerife-2026-11-15.html',
     category: 'Mercado',
     title: "Valle San Lorenzo sube un 11 %: el sur de Tenerife en cifras",
@@ -12,7 +23,6 @@ window.VP_POSTS = [
     read: '5 min',
     accent: 'atlantic',
     figure: 'chart',
-    featured: true,
   },
   {
     slug: 'post-newsletter-sur-de-tenerife-2026-11-05.html',
