@@ -4,6 +4,16 @@
    producción; el resto son artículos propios de la V2 con datos de mercado. */
 window.VP_POSTS = [
   {
+    slug: 'post-actualidad-inmobiliaria-tenerife-2026-12.html',
+    category: 'Actualidad',
+    title: "Menos compraventas y menos oferta: repaso inmobiliario de diciembre",
+    dek: "Las compraventas bajan, hay menos casas a la venta y el euríbor supera el 3,3%. Repasamos las noticias de estas semanas y qué significan si vendes o compras en el sur de Tenerife.",
+    date: '2026-12-16',
+    read: '5 min',
+    accent: 'atlantic',
+    figure: 'chart',
+  },
+  {
     slug: 'post-newsletter-sur-de-tenerife-2026-12-07.html',
     category: 'Mercado',
     title: "Granadilla sube un 12 % en un año: el sur de Tenerife en cifras",
