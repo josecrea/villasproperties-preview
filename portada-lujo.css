@@ -1,0 +1,107 @@
+/* =====================================================================
+   PORTADA DE LUJO — aplica DESIGN.md solo a la portada.
+   Se activa con <body class="lux"> en index.html. Sin esa clase no hace
+   nada, así que el resto de páginas (que comparten site.css) no cambia.
+   Alcance: hero + bloque «Propiedades» (#properties). Solo CSS: las
+   tarjetas siguen saliendo del generador (app.js / tools/prerender.js).
+   ===================================================================== */
+
+@font-face{font-family:'VP Garamond';font-style:normal;font-weight:400 700;font-display:swap;src:url('assets/fonts/EBGaramond-500.woff2') format('woff2')}
+
+.lux{
+  --lux-serif:'VP Garamond','EB Garamond',Georgia,'Times New Roman',serif;
+  --lux-accent:#587a6e;
+  --lux-accent-hover:#46645a;
+  --lux-on-dark:#f2efe9;
+}
+
+/* ---------- HERO: la foto manda ---------- */
+/* Fuera adornos: anillos, orbes y aviso de scroll. El vídeo y su velo se quedan
+   (el velo es obligatorio con este metraje: ANTIRETROCESO §3). */
+.lux .hero-bigcircle,.lux .hero-orb,.lux .scroll-cue{display:none}
+.lux .hero .film:after{background:linear-gradient(to top,rgba(6,9,8,.82) 0%,rgba(6,9,8,.38) 45%,rgba(6,9,8,.12) 75%,rgba(6,9,8,.28) 100%)}
+.lux .hero-content{padding-bottom:clamp(48px,7vh,88px)}
+.lux .hero .eye{font-size:11px;letter-spacing:.2em;font-weight:600;color:var(--lux-on-dark)}
+.lux .hero h1{
+  font-family:var(--lux-serif);font-weight:500;text-transform:none;
+  font-size:clamp(46px,7.2vw,112px);line-height:1;letter-spacing:-.012em;
+  margin:18px 0 clamp(28px,4vh,44px);max-width:12ch;color:#fff;
+  text-shadow:0 2px 24px rgba(6,9,8,.35);
+}
+/* motion.js parte el titular en letras y las tiñe de colores pastel:
+   en la portada de lujo el titular va en blanco, sin ola de color. */
+.lux .hero h1 .ltr,.lux.is-loaded .hero h1 .ltr{color:#fff!important;transition:none}
+.lux .herofoot{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:32px;padding-top:24px;border-top:1px solid rgba(242,239,233,.28)}
+.lux .herocopy{font-size:clamp(17px,1.5vw,21px);line-height:1.5;max-width:52ch;color:var(--lux-on-dark)}
+.lux .hero .actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+
+/* ---------- Botones sobrios (solo portada) ---------- */
+.lux .lux-btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:0 22px;border:1px solid currentColor;border-radius:0;background:transparent;
+  font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:inherit;transition:background-color .25s ease,color .25s ease,border-color .25s ease;
+}
+.lux .lux-btn.principal{background:var(--lux-accent);border-color:var(--lux-accent);color:#fff}
+.lux .lux-btn.principal:hover,.lux .lux-btn.principal:focus-visible{background:var(--lux-accent-hover);border-color:var(--lux-accent-hover)}
+.lux .hero .lux-btn:not(.principal){border-color:rgba(242,239,233,.7);color:#fff}
+.lux .hero .lux-btn:not(.principal):hover,.lux .hero .lux-btn:not(.principal):focus-visible{background:rgba(255,255,255,.12)}
+
+/* ---------- PROPIEDADES: catálogo editorial ---------- */
+.lux #properties{padding-block:clamp(96px,12vw,176px)}
+.lux #properties .head h2{font-family:var(--lux-serif);font-weight:500;letter-spacing:-.01em;line-height:1.04;font-size:clamp(36px,4.6vw,68px)}
+.lux #properties .head .eye{color:var(--muted)}
+.lux #propertyGrid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4.4vw,64px);row-gap:clamp(56px,6.6vw,96px)}
+.lux #propertyGrid .property:hover{transform:none}
+.lux #propertyGrid .property .media{aspect-ratio:4/3;border-radius:0;background:var(--paper-2)}
+/* Sin el círculo decorativo: en su lugar, un velo bajo para que la etiqueta se lea sobre fotos claras. */
+.lux #propertyGrid .property .media:after{content:"";z-index:1;inset:auto 0 0 0;top:auto;right:0;width:auto;height:38%;aspect-ratio:auto;border:0;border-radius:0;background:linear-gradient(to top,rgba(6,9,8,.5),rgba(6,9,8,0));animation:none;pointer-events:none}
+.lux #propertyGrid .property:hover .media{transform:none}
+.lux #propertyGrid .media-img{transition:transform .9s var(--mo-ease,ease)}
+.lux #propertyGrid .property:hover .media-img{transform:scale(1.03)}
+.lux #propertyGrid .tag{
+  top:auto;bottom:16px;left:16px;background:none;border-radius:0;padding:0;
+  color:#fff;font-size:10px;letter-spacing:.18em;text-shadow:0 1px 10px rgba(0,0,0,.55);
+}
+.lux #propertyGrid .pinfo{padding-top:22px;gap:24px;align-items:start}
+.lux #propertyGrid .pinfo h3{font-family:var(--lux-serif);font-weight:500;font-size:clamp(24px,2.1vw,30px);line-height:1.15;letter-spacing:0}
+.lux #propertyGrid .property:hover h3{transform:none}
+.lux #propertyGrid .pinfo h3 a{background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;transition:background-size .4s ease}
+.lux #propertyGrid .pinfo h3 a:hover{background-size:100% 1px}
+.lux #propertyGrid .meta{margin-top:10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lux #propertyGrid .price{font-family:var(--lux-serif);font-weight:500;font-size:22px;white-space:nowrap;font-variant-numeric:lining-nums}
+.lux #propertyGrid .specrow{margin-top:20px;padding:14px 0 0;border-bottom:0;gap:18px;color:var(--muted)}
+.lux #propertyGrid .specrow strong{color:var(--ink);font-weight:500}
+/* La fila técnica (ref., €/m², nº de fotos) vive en el catálogo y en la ficha. */
+.lux #propertyGrid .intelrow{display:none}
+.lux #propertyGrid .propcta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:22px}
+.lux #propertyGrid .propcta .btn{
+  flex:0 0 auto;width:auto;min-height:44px;padding:0;border:0;border-radius:0;background:none!important;color:var(--ink);
+  font-size:11px;font-weight:600;letter-spacing:.16em;
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;
+}
+.lux #propertyGrid .propcta .btn:hover,.lux #propertyGrid .propcta .btn:focus-visible{color:var(--lux-accent);background:none!important}
+.lux #propertyGrid .propcta .btn svg,.lux #propertyGrid .propcta .btn img{display:none}
+.lux #propertyGrid .propcta .btn.green{
+  padding:0 22px;background:var(--lux-accent)!important;color:#fff;text-decoration:none;
+}
+.lux #propertyGrid .propcta .btn.green:hover,.lux #propertyGrid .propcta .btn.green:focus-visible{background:var(--lux-accent-hover)!important;color:#fff}
+.lux #properties > .wrap > .actions .btn{
+  min-height:44px;padding:0 24px;border-radius:0;background:transparent;color:var(--ink);border:1px solid var(--ink);
+  font-size:11px;letter-spacing:.16em;
+}
+.lux #properties > .wrap > .actions .btn:hover{background:var(--ink);color:#fff}
+
+@media (max-width:900px){
+  .lux #propertyGrid{grid-template-columns:1fr}
+  .lux .herofoot{grid-template-columns:1fr}
+  .lux .hero .actions{justify-content:flex-start}
+}
+@media (max-width:520px){
+  .lux .hero h1{font-size:clamp(44px,12.5vw,60px)}
+  .lux #propertyGrid .pinfo{grid-template-columns:1fr;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lux #propertyGrid .media-img,.lux #propertyGrid .pinfo h3 a{transition:none}
+  .lux #propertyGrid .property:hover .media-img{transform:none}
+}
