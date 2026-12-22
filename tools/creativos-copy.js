@@ -41,7 +41,7 @@
 'use strict';
 
 module.exports = {
-  /* 395.000 € · 88 m² · 2/1 · Torviscas, Costa Adeje · reforma integral, terraza 36 m² a la piscina, oeste */
+  /* 395.000 € · 111 m² · 2/1 · Torviscas, Costa Adeje · reforma integral, terraza 36 m² a la piscina, oeste */
   14541: {
     kicker: 'Ático · Las Chafiras',
     gancho: 'Tres dormitorios.|Y la piscina abajo.',
@@ -64,7 +64,7 @@ module.exports = {
     gancho: 'Cabe otra habitación.|Y el coche.',
     cita: '85 m² útiles, dos baños y un balcón de 12 m² al sur. Garaje, trastero y lavadero incluidos, y una cocina donde cabe la tercera habitación.',
     pruebas: ['Garaje y trastero incluidos', '2 baños completos', 'Balcón de 12 m² al sur', 'Comunidad 30 €/mes'],
-    post: 'Edificio de 2007 con ascensor. El metro sale a 2.318 €, casi la mitad que en nuestro apartamento de Costa Adeje (4.489 €/m²). Uno de cada dos compradores que nos escribieron este año buscaba en Arona.',
+    post: 'Edificio de 2007 con ascensor. El metro sale a 2.318 €, un 35 % menos que en nuestro apartamento de Costa Adeje (3.559 €/m²). Uno de cada dos compradores que nos escribieron este año buscaba en Arona.',
   },
 
   /* 189.000 € · 56 m² · 2/1 · Los Abrigos · bajo elevado, cocina abierta, sur, paseo marítimo a pie */
