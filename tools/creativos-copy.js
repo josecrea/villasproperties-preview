@@ -41,7 +41,7 @@
 'use strict';
 
 module.exports = {
-  /* 395.000 € · 88 m² · 2/1 · Torviscas, Costa Adeje · reforma integral, terraza 15 m² a la piscina, oeste */
+  /* 395.000 € · 88 m² · 2/1 · Torviscas, Costa Adeje · reforma integral, terraza 36 m² a la piscina, oeste */
   14541: {
     kicker: 'Ático · Las Chafiras',
     gancho: 'Tres dormitorios.|Y la piscina abajo.',
@@ -53,8 +53,8 @@ module.exports = {
   111258127: {
     kicker: 'Apartamento · Costa Adeje',
     gancho: 'Reformado entero.|Solo falta la maleta.',
-    cita: 'La reforma ya está hecha. Llegas, abres la terraza de 15 m² y la piscina está abajo.',
-    pruebas: ['Terraza de 15 m² a la piscina', 'Reforma integral, para entrar', 'Sol de tarde: orientación oeste', 'Aire acondicionado · ascensor'],
+    cita: 'La reforma ya está hecha. Llegas, abres la terraza de 36 m² y la piscina está abajo.',
+    pruebas: ['Terraza de 36 m² a la piscina', 'Reforma integral, para entrar', 'Sol de tarde: orientación oeste', 'Aire acondicionado · ascensor'],
     post: 'Vivienda, segunda residencia o inversión en el residencial La Pineda. Uno de cada cuatro compradores que nos escribieron este año buscaba en Adeje.',
   },
 
