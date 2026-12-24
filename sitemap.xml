@@ -96,6 +96,16 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://villasproperties.es/informe-sur-de-tenerife-2026-11-15.html</loc>
+    <lastmod>2026-08-18</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://villasproperties.es/informe-sur-de-tenerife-2026-12-07.html</loc>
+    <lastmod>2026-08-18</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://villasproperties.es/insights.html</loc>
     <lastmod>2026-08-18</lastmod>
     <priority>0.8</priority>
@@ -114,6 +124,11 @@
     <loc>https://villasproperties.es/market-impact.html</loc>
     <lastmod>2026-08-18</lastmod>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://villasproperties.es/post-actualidad-inmobiliaria-tenerife-2026-12.html</loc>
+    <lastmod>2026-08-18</lastmod>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://villasproperties.es/post-anuncio-vs-escritura.html</loc>
@@ -187,6 +202,16 @@
   </url>
   <url>
     <loc>https://villasproperties.es/post-newsletter-sur-de-tenerife-2026-11-05.html</loc>
+    <lastmod>2026-08-18</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://villasproperties.es/post-newsletter-sur-de-tenerife-2026-11-15.html</loc>
+    <lastmod>2026-08-18</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://villasproperties.es/post-newsletter-sur-de-tenerife-2026-12-07.html</loc>
     <lastmod>2026-08-18</lastmod>
     <priority>0.5</priority>
   </url>
@@ -570,9 +595,4 @@
     <lastmod>2026-08-18</lastmod>
     <priority>0.6</priority>
   </url>
-  <url><loc>https://villasproperties.es/post-newsletter-sur-de-tenerife-2026-11-15.html</loc><lastmod>2026-12-01</lastmod><priority>0.7</priority></url>
-  <url><loc>https://villasproperties.es/informe-sur-de-tenerife-2026-11-15.html</loc><lastmod>2026-11-15</lastmod><priority>0.7</priority></url>
-  <url><loc>https://villasproperties.es/post-newsletter-sur-de-tenerife-2026-12-07.html</loc><lastmod>2026-12-07</lastmod><priority>0.7</priority></url>
-  <url><loc>https://villasproperties.es/informe-sur-de-tenerife-2026-12-07.html</loc><lastmod>2026-12-07</lastmod><priority>0.7</priority></url>
-  <url><loc>https://villasproperties.es/post-actualidad-inmobiliaria-tenerife-2026-12.html</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
 </urlset>
