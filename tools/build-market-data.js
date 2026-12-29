@@ -60,6 +60,9 @@ window.VP_MARKET = ${JSON.stringify(payload, null, 2)};
 
   fs.writeFileSync(TARGET, body, 'utf8');
   console.log(`[market-data] ${path.relative(process.cwd(), TARGET)} generado · datos de ${raw.meta.updated} · ${ORDER.length} municipios`);
+  // La misma fecha, escrita en el HTML del valorador para quien no ejecuta JavaScript.
+  const selladas = require('./sellar-fecha-valorador').sellar(raw.meta.updated);
+  if (selladas.length) console.log(`[fecha-valorador] ${selladas.join(' · ')}`);
 };
 
 main();
