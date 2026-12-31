@@ -34,6 +34,7 @@ OG_LOCALE = {"nl": "nl_NL", "fr": "fr_FR", "it": "it_IT", "en": "en_GB", "de": "
 
 # Página con las viviendas en el idioma del visitante (tools/i18n/gen_viviendas.py).
 VIVIENDAS = {
+    "en": ("apartments-for-sale-tenerife.html", "Apartments for sale in Tenerife →"),
     "de": ("immobilien.html", "Alle Objekte auf Deutsch →"),
     "nl": ("woningen.html", "Alle woningen in het Nederlands →"),
     "it": ("immobili.html", "Tutti gli immobili in italiano →"),
