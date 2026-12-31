@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* build-villas-for-sale-en.js — en/villas-for-sale-tenerife.html
+/* build-apartments-for-sale-en.js — en/apartments-for-sale-tenerife.html
  *
  * POR QUÉ EXISTE (estudio de palabras clave del 31-12-2026, Semrush UK + Search Console, 90 días):
  *   «villas for sale tenerife»: 390 búsquedas/mes, dificultad 5. Ninguna página de la web respondía
@@ -13,10 +13,11 @@
  *   · Gastos de compra: los que ya están escritos en en/guia-comprador.html (sin añadir ninguno).
  *   · Financiación: ninguna afirmación; solo se deriva a en/finance.html (comparador, Ley 5/2019).
  *
- * Hoy el catálogo NO tiene ninguna villa independiente (apartamentos, un ático y dos lofts). La página
- * lo dice en la primera pantalla: no se presenta como villa lo que no lo es.
+ * REORIENTADA (31-12-2026, orden de Jose): el catálogo NO tiene ninguna villa independiente (apartamentos,
+ * un ático y dos lofts), así que la página pasó de «Villas for sale» a «Apartments for sale». Si algún día
+ * entra una villa, se vuelve a valorar una página aparte para ella.
  *
- * Uso:  node tools/build-villas-for-sale-en.js
+ * Uso:  node tools/build-apartments-for-sale-en.js
  * Después, el sitemap: en/*.html entran solos con `node tools/build-seo.js --index --si-publicar`
  * (cuidado: ese script reescribe además ~10 páginas; en este repo el sitemap se retoca a mano para el PR).
  */
@@ -27,7 +28,7 @@ const path = require('path');
 
 const RAIZ = path.join(__dirname, '..');
 const DOMINIO = 'https://villasproperties.es';
-const PAGINA = 'en/villas-for-sale-tenerife.html';
+const PAGINA = 'en/apartments-for-sale-tenerife.html';
 const URL_PAGINA = `${DOMINIO}/${PAGINA}`;
 const V = '202610271905'; // misma versión de assets que el resto de páginas /en/
 
@@ -48,7 +49,7 @@ const tipo = (p) => {
   return TIPO_EN[p.type];
 };
 const nombre = (p) => `${p.beds}-bedroom ${tipo(p).toLowerCase()} in ${p.zone}`;
-const foto = (p) => `../assets/img/villas-for-sale-tenerife/${p.slug}.webp`;
+const foto = (p) => `../assets/img/apartments-for-sale-tenerife/${p.slug}.webp`;
 const ficha = (p) => `../vivienda-${p.slug}.html`;
 const fichaAbs = (p) => `${DOMINIO}/vivienda-${p.slug}.html`;
 
@@ -58,21 +59,18 @@ const maximo = Math.max(...INMUEBLES.map((p) => p.price));
 const n = INMUEBLES.length;
 const NUM_EN = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten' };
 const nTexto = NUM_EN[n] || String(n);
-const hayVilla = INMUEBLES.some((p) => /villa|chalet|casa/i.test(p.type));
 const fechaTexto = (new Date()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const wa = 'https://wa.me/34667384965';
 
 /* ---------- textos (≤ 60 / ≤ 155 caracteres: se comprueba al final) ---------- */
-const TITLE = "Villas for sale in Tenerife | Villa's Properties";
-const DESC = `Homes for sale in South Tenerife, from Costa Adeje to Arona: ${n} real listings with prices, plus how buying works and what it costs.`;
+const TITLE = "Apartments for sale in Tenerife | Villa's Properties";
+const DESC = `Apartments, penthouses and lofts for sale in South Tenerife, from Costa Adeje to Arona: ${n} real listings with prices and a buying guide.`;
 
 /* ---------- preguntas: respuestas ≤ 45 palabras, solo con lo que ya está escrito en la web ---------- */
 const FAQ = [
   [
-    'Do you have villas for sale in Tenerife?',
-    hayVilla
-      ? `Our current listings include villas and houses; see the list above for each price and size.`
-      : `Not today. All ${n} homes we list are apartments, a penthouse and lofts. If you want a villa, send us your budget and area and we will tell you whether we can help.`,
+    'What kind of homes do you have for sale?',
+    `Apartments, a penthouse and lofts in Costa Adeje, Adeje town, Arona, Las Chafiras and Los Abrigos, from ${miles(minimo)} € to ${miles(maximo)} €. Each price, size and bedroom count is in the list above.`,
   ],
   [
     'What do I pay on top of the price?',
@@ -102,7 +100,7 @@ const jsonld = {
       '@type': 'CollectionPage',
       '@id': `${URL_PAGINA}#page`,
       url: URL_PAGINA,
-      name: 'Villas for sale in Tenerife',
+      name: 'Apartments for sale in Tenerife',
       description: DESC,
       inLanguage: 'en',
       publisher: { '@type': 'RealEstateAgent', name: "Villa's Properties", url: `${DOMINIO}/`, telephone: '+34667384965' },
@@ -111,7 +109,7 @@ const jsonld = {
     {
       '@type': 'ItemList',
       '@id': `${URL_PAGINA}#listings`,
-      name: 'Homes for sale in South Tenerife',
+      name: 'Apartments for sale in South Tenerife',
       numberOfItems: n,
       itemListOrder: 'https://schema.org/ItemListOrderDescending',
       itemListElement: INMUEBLES.map((p, i) => ({
@@ -129,7 +127,7 @@ const jsonld = {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${DOMINIO}/en/index.html` },
-        { '@type': 'ListItem', position: 2, name: 'Villas for sale in Tenerife' },
+        { '@type': 'ListItem', position: 2, name: 'Apartments for sale in Tenerife' },
       ],
     },
   ],
@@ -262,15 +260,14 @@ const html = `<!doctype html>
 
   <section class="pagehero"><div class="wrap">
     <div class="eye">South Tenerife · For sale</div>
-    <h1>Villas for sale <br>in Tenerife</h1>
-    <p class="pagelede vfs-lede">${nTexto} homes on our books today, from ${euros(minimo)} to ${euros(maximo)}, between Costa Adeje and Arona. Every price and size below comes from our own listings.</p>
-    ${hayVilla ? '' : `<p class="vfs-note">A straight answer first: none of them is a detached villa. They are apartments, a penthouse and lofts. If a villa is what you want, tell us your budget and area and we will say whether we can help.</p>`}
-    <div class="vfs-actions"><a class="btn green" href="#homes">See the ${n} homes</a><a class="btn" href="${wa}" target="_blank" rel="noopener">Tell us what you want ↗</a></div>
+    <h1>Apartments for sale <br>in Tenerife</h1>
+    <p class="pagelede vfs-lede">${nTexto} apartments, penthouses and lofts on our books today, from ${euros(minimo)} to ${euros(maximo)}, between Costa Adeje and Arona. Every price and size below comes from our own listings.</p>
+    <div class="vfs-actions"><a class="btn green" href="#homes">See the ${n} listings</a><a class="btn" href="${wa}" target="_blank" rel="noopener">Tell us what you want ↗</a></div>
   </div></section>
 
   <section class="section tight" id="homes"><div class="wrap">
     <div class="head"><div class="eye">01 · On our books</div>
-    <div><h2>Homes for sale,<br>highest price first.</h2>
+    <div><h2>Apartments for sale,<br>highest price first.</h2>
     <p class="muted">Prices are asking prices. The full file of each home is in Spanish.</p></div></div>
     <ol class="vfs-list">
 ${items}
@@ -352,7 +349,7 @@ function medidasWebp(fichero) {
 }
 let salida = html;
 for (const p of INMUEBLES) {
-  const ruta = path.join(RAIZ, 'assets/img/villas-for-sale-tenerife', `${p.slug}.webp`);
+  const ruta = path.join(RAIZ, 'assets/img/apartments-for-sale-tenerife', `${p.slug}.webp`);
   if (!fs.existsSync(ruta)) throw new Error(`Falta la foto reducida: ${ruta}`);
   const [w, h] = medidasWebp(ruta);
   salida = salida.replace(`width="800" height="ALTO_${p.slug}"`, `width="${w}" height="${h}"`);
@@ -365,4 +362,4 @@ if (DESC.length > 155) throw new Error(`description de ${DESC.length} caracteres
 if ((salida.match(/<h1[\s>]/g) || []).length !== 1) throw new Error('Debe haber un único <h1>');
 
 fs.writeFileSync(path.join(RAIZ, PAGINA), salida, 'utf8');
-console.log(`[villas-for-sale] ${PAGINA} · ${n} inmuebles · title ${TITLE.length} car. · description ${DESC.length} car.`);
+console.log(`[apartments-for-sale] ${PAGINA} · ${n} inmuebles · title ${TITLE.length} car. · description ${DESC.length} car.`);
