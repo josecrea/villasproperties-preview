@@ -64,7 +64,7 @@ const wa = 'https://wa.me/34667384965';
 
 /* ---------- textos (≤ 60 / ≤ 155 caracteres: se comprueba al final) ---------- */
 const TITLE = "Apartments for sale in Tenerife | Villa's Properties";
-const DESC = `Apartments, penthouses and lofts for sale in South Tenerife, from Costa Adeje to Arona: ${n} real listings with prices and a buying guide.`;
+const DESC = `Apartments, penthouses and lofts for sale in South Tenerife, from Costa Adeje to Granadilla: ${n} real listings with prices and a buying guide.`;
 
 /* ---------- preguntas: respuestas ≤ 45 palabras, solo con lo que ya está escrito en la web ---------- */
 const FAQ = [
@@ -261,7 +261,7 @@ const html = `<!doctype html>
   <section class="pagehero"><div class="wrap">
     <div class="eye">South Tenerife · For sale</div>
     <h1>Apartments for sale <br>in Tenerife</h1>
-    <p class="pagelede vfs-lede">${nTexto} apartments, penthouses and lofts on our books today, from ${euros(minimo)} to ${euros(maximo)}, between Costa Adeje and Arona. Every price and size below comes from our own listings.</p>
+    <p class="pagelede vfs-lede">${nTexto} apartments, penthouses and lofts on our books today, from ${euros(minimo)} to ${euros(maximo)}, across South Tenerife from Costa Adeje to Granadilla. Every price and size below comes from our own listings.</p>
     <div class="vfs-actions"><a class="btn green" href="#homes">See the ${n} listings</a><a class="btn" href="${wa}" target="_blank" rel="noopener">Tell us what you want ↗</a></div>
   </div></section>
 
