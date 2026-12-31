@@ -49,7 +49,19 @@ const tipo = (p) => {
   return TIPO_EN[p.type];
 };
 const nombre = (p) => `${p.beds}-bedroom ${tipo(p).toLowerCase()} in ${p.zone}`;
-const foto = (p) => `../assets/img/apartments-for-sale-tenerife/${p.slug}.webp`;
+/* Portada de cada inmueble = la primera foto de su ficha (la que ya usan las tarjetas del catálogo).
+   31-12-2026, orden de Jose: «las marcas de agua no importan»; ningún inmueble queda sin foto. */
+const PORTADA = {
+  'costa-adeje-torviscas': 'assets/img/costa-adeje-torviscas/01.webp',
+  'las-chafiras-biltmore': 'assets/img/las-chafiras-biltmore/2026-10/01.webp',
+  'cabo-blanco-arona': 'assets/img/cabo-blanco-arona/01.webp',
+  'los-abrigos-granadilla': 'assets/img/los-abrigos-granadilla/01.webp',
+  'casco-adeje-la-paz': 'assets/img/casco-adeje-la-paz/01.webp',
+  'el-fraile-2hab': 'assets/img/el-fraile-2hab/01.webp',
+  'el-fraile-loft': 'assets/img/el-fraile-loft/01.webp',
+};
+const DIR_MINIATURAS = 'assets/img/apartments-for-sale-tenerife';
+const foto = (p) => `../${DIR_MINIATURAS}/${p.slug}.webp`;
 const ficha = (p) => `../vivienda-${p.slug}.html`;
 const fichaAbs = (p) => `${DOMINIO}/vivienda-${p.slug}.html`;
 
@@ -348,9 +360,13 @@ function medidasWebp(fichero) {
   throw new Error(`WebP desconocido: ${fichero}`);
 }
 let salida = html;
+fs.mkdirSync(path.join(RAIZ, DIR_MINIATURAS), { recursive: true });
 for (const p of INMUEBLES) {
-  const ruta = path.join(RAIZ, 'assets/img/apartments-for-sale-tenerife', `${p.slug}.webp`);
-  if (!fs.existsSync(ruta)) throw new Error(`Falta la foto reducida: ${ruta}`);
+  const ruta = path.join(RAIZ, DIR_MINIATURAS, `${p.slug}.webp`);
+  /* Miniatura de 800 px de ancho, sin metadatos (cwebp: brew install webp). Se regenera siempre que se pueda. */
+  try {
+    require('child_process').execFileSync('cwebp', ['-quiet', '-q', '70', '-resize', '800', '0', '-metadata', 'none', path.join(RAIZ, PORTADA[p.slug] || (() => { throw new Error(`Sin portada: ${p.slug}`); })()), '-o', ruta]);
+  } catch (e) { if (!fs.existsSync(ruta)) throw new Error(`Falta la miniatura y no hay cwebp: ${ruta}`); }
   const [w, h] = medidasWebp(ruta);
   salida = salida.replace(`width="800" height="ALTO_${p.slug}"`, `width="${w}" height="${h}"`);
 }
