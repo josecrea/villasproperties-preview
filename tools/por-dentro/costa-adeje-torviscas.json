@@ -47,6 +47,7 @@
       "nombre": "Terraza",
       "texto": "Con vistas a la piscina de la comunidad.",
       "foto": "foto-terraza.webp",
+      "fotoGrande": "foto-terraza-1500.webp",
       "alt": "Terraza con suelo de madera, mesa para seis y la corredera del salón abierta",
       "maqueta": [
         [
@@ -90,6 +91,7 @@
       "nombre": "Salón",
       "texto": "Salón-comedor con salida directa a la terraza.",
       "foto": "foto-salon.webp",
+      "fotoGrande": "foto-salon-1500.webp",
       "alt": "Salón con sofá en L, mesa baja y la terraza al fondo",
       "maqueta": [
         [
@@ -149,6 +151,7 @@
       "nombre": "Habitación 1",
       "texto": "Dormitorio con cama doble y armario empotrado.",
       "foto": "foto-habitacion-1.webp",
+      "fotoGrande": "foto-habitacion-1-1500.webp",
       "alt": "Dormitorio con cama doble, mesillas y ventana con cortinas",
       "maqueta": [
         [
@@ -192,6 +195,7 @@
       "nombre": "Baño",
       "texto": "Baño reformado, con ducha.",
       "foto": "foto-bano.webp",
+      "fotoGrande": "foto-bano-1500.webp",
       "alt": "Baño con ducha de mampara, lavabo suspendido e inodoro",
       "maqueta": [
         [
@@ -235,6 +239,7 @@
       "nombre": "Habitación 2",
       "texto": "Segundo dormitorio, con ventana al exterior.",
       "foto": "foto-habitacion-2.webp",
+      "fotoGrande": "foto-habitacion-2-1500.webp",
       "alt": "Dormitorio con dos camas individuales y ventana",
       "maqueta": [
         [
@@ -278,6 +283,7 @@
       "nombre": "Cocina",
       "texto": "Cocina amplia, abierta al salón, con barra.",
       "foto": "foto-cocina.webp",
+      "fotoGrande": "foto-cocina-1500.webp",
       "alt": "Cocina con muebles blancos, encimera de madera y barra con taburetes",
       "maqueta": [
         [

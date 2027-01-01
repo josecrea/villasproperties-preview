@@ -4,7 +4,8 @@
  * QUÉ ES
  * ------
  * Una página de una sola pantalla por vivienda: foto a sangre → maqueta amueblada sin
- * techo → estancias que se iluminan y enseñan su foto → plano → día/noche → pedir visita.
+ * techo → estancias con su nombre sobre la maqueta, que se iluminan y se abren a pantalla
+ * completa → plano → día/noche → pedir visita.
  * A ella se llega desde el botón «Ver la vivienda por dentro» de la ficha
  * (tools/build-fichas.js lo pinta en el HTML y property.js en la ficha interactiva,
  * los dos solo si existe tools/por-dentro/<slug>.json).
@@ -71,14 +72,14 @@ function validar(slug, d) {
   const falta = [
     `${d.fuera.dia.base}-800.webp`, `${d.fuera.dia.base}-1500.webp`,
     `${d.fuera.noche.base}-800.webp`, `${d.fuera.noche.base}-1500.webp`,
-    d.maqueta.dia, d.maqueta.noche, d.plano.archivo, ...d.estancias.map((e) => e.foto),
+    d.maqueta.dia, d.maqueta.noche, d.plano.archivo, ...d.estancias.flatMap((e) => [e.foto, e.fotoGrande]),
   ].filter((f) => !hay(f));
   if (falta.length) fallo(slug, `faltan imágenes en assets/por-dentro/${slug}/: ${falta.join(', ')}`);
   const ids = new Set();
   d.estancias.forEach((e) => {
     if (!/^[a-z0-9-]+$/.test(e.id) || ids.has(e.id)) fallo(slug, `id de estancia repetido o no válido: ${e.id}`);
     ids.add(e.id);
-    if (!e.nombre || !e.texto || !e.alt) fallo(slug, `a la estancia ${e.id} le falta nombre, texto o alt`);
+    if (!e.nombre || !e.texto || !e.alt || !e.foto || !e.fotoGrande) fallo(slug, `a la estancia ${e.id} le falta nombre, texto, alt o alguna de sus dos fotos`);
     if (/\d\s*m²|\d\s*m2/.test(e.texto)) fallo(slug, `la estancia ${e.id} lleva metros en el texto: el plano es orientativo, no se publican`);
     ['maqueta', 'plano'].forEach((k) => {
       if (!Array.isArray(e[k]) || e[k].length < 3) fallo(slug, `la estancia ${e.id} no tiene zona «${k}»`);
@@ -101,7 +102,7 @@ function pagina(p, d) {
   const datos = {
     vivienda: { ref: p.ref, titulo: p.title, zona: p.zone, precio: euro(p.price), whatsapp: WA },
     plano: { pxPorMetro: d.plano.pxPorMetro, x0: d.plano.x0, y0: d.plano.y0, yMin: d.plano.yMin },
-    estancias: d.estancias.map((e) => ({ id: e.id, nombre: e.nombre, texto: e.texto, foto: `${img}/${e.foto}`, alt: e.alt, maqueta: e.maqueta, plano: e.plano })),
+    estancias: d.estancias.map((e) => ({ id: e.id, nombre: e.nombre, texto: e.texto, foto: `${img}/${e.foto}`, fotoGrande: `${img}/${e.fotoGrande}`, alt: e.alt, maqueta: e.maqueta, plano: e.plano })),
   };
   /* «</» no puede aparecer dentro de un <script>: se escapa al volcar el JSON. */
   const json = JSON.stringify(datos).replace(/</g, '\\u003c');
@@ -176,6 +177,7 @@ ${csp}
              alt="${E(d.plano.alt)}">
         <svg class="zonas zonas-maqueta" id="zonas-maqueta" viewBox="0 0 ${d.maqueta.lienzo[0]} ${d.maqueta.lienzo[1]}" aria-hidden="true"></svg>
         <svg class="zonas zonas-plano" id="zonas-plano" viewBox="0 0 ${d.plano.lienzo[0]} ${d.plano.lienzo[1]}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        <div class="rotulos" id="rotulos"></div>
       </div>
     </div>
 
@@ -188,11 +190,13 @@ ${resumen.map(([k, v]) => `          <div><dt>${E(k)}</dt><dd>${E(v)}</dd></div>
         <p class="a-ficha"><a class="enlace" href="${ficha}">Ver la ficha completa</a></p>
       </div>
       <figure class="estancia" id="estancia" hidden>
-        <img id="estancia-foto" src="${img}/${E(d.estancias[0].foto)}" width="900" height="675" loading="lazy" decoding="async" alt="${E(d.estancias[0].alt)}">
+        <button class="ampliar" type="button" id="sala-ampliar" aria-label="Ver la foto a pantalla completa">
+          <img id="estancia-foto" src="${img}/${E(d.estancias[0].foto)}" width="900" height="675" loading="lazy" decoding="async" alt="${E(d.estancias[0].alt)}">
+        </button>
         <figcaption>
           <h3 id="estancia-nombre"></h3>
           <p id="estancia-texto"></p>
-          <p class="fuente">Foto de la ficha publicada.</p>
+          <p class="fuente">Foto de la ficha publicada. Pulsa la estancia para verla a pantalla completa.</p>
         </figcaption>
       </figure>
     </div>
@@ -209,6 +213,25 @@ ${resumen.map(([k, v]) => `          <div><dt>${E(k)}</dt><dd>${E(v)}</dd></div>
     <button type="button" data-luz="noche" aria-pressed="false">Noche</button>
   </div>
 </div>
+
+<dialog class="sala" id="sala" aria-labelledby="sala-nombre">
+  <img class="sala-foto" id="sala-foto" src="${img}/${E(d.estancias[0].fotoGrande)}" width="1500" height="1000" loading="lazy" decoding="async" alt="${E(d.estancias[0].alt)}">
+  <button class="sala-volver" type="button" id="sala-volver">
+    <img class="sala-mini" data-src="${img}/${E(d.maqueta.dia)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async" alt="">
+    <span>Volver a la maqueta</span>
+  </button>
+  <button class="pildora accion sala-visita" type="button" id="sala-visita">Pedir visita</button>
+  <div class="sala-pie">
+    <p class="ref" id="sala-cuenta"></p>
+    <h2 id="sala-nombre"></h2>
+    <p id="sala-texto"></p>
+  </div>
+  <nav class="sala-nav" aria-label="Estancias">
+    <button type="button" class="sala-paso" id="sala-ant" aria-label="Estancia anterior">‹</button>
+    <ol id="sala-lista"></ol>
+    <button type="button" class="sala-paso" id="sala-sig" aria-label="Estancia siguiente">›</button>
+  </nav>
+</dialog>
 
 <dialog class="visita" id="visita" aria-labelledby="visita-titulo">
   <form id="visita-form" method="dialog">

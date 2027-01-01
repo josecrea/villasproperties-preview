@@ -13,7 +13,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self'; font-src 'self'; connect-src 'self' https://odoo.okservice.es https://api.github.com https://uploads.github.com https://overpass-api.de; form-action 'self' https://odoo.okservice.es; frame-src 'none'; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" as="image" href="../assets/por-dentro/costa-adeje-torviscas/fuera-dia-1500.webp" imagesrcset="../assets/por-dentro/costa-adeje-torviscas/fuera-dia-800.webp 800w, ../assets/por-dentro/costa-adeje-torviscas/fuera-dia-1500.webp 1500w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="por-dentro.css?v=f1541e3dfa">
+<link rel="stylesheet" href="por-dentro.css?v=730680880d">
 </head>
 <body>
 
@@ -66,6 +66,7 @@
              alt="Plano orientativo del apartamento con las estancias rotuladas">
         <svg class="zonas zonas-maqueta" id="zonas-maqueta" viewBox="0 0 622 1100" aria-hidden="true"></svg>
         <svg class="zonas zonas-plano" id="zonas-plano" viewBox="0 0 1722 2830" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        <div class="rotulos" id="rotulos"></div>
       </div>
     </div>
 
@@ -82,11 +83,13 @@
         <p class="a-ficha"><a class="enlace" href="../vivienda-costa-adeje-torviscas.html">Ver la ficha completa</a></p>
       </div>
       <figure class="estancia" id="estancia" hidden>
-        <img id="estancia-foto" src="../assets/por-dentro/costa-adeje-torviscas/foto-terraza.webp" width="900" height="675" loading="lazy" decoding="async" alt="Terraza con suelo de madera, mesa para seis y la corredera del salón abierta">
+        <button class="ampliar" type="button" id="sala-ampliar" aria-label="Ver la foto a pantalla completa">
+          <img id="estancia-foto" src="../assets/por-dentro/costa-adeje-torviscas/foto-terraza.webp" width="900" height="675" loading="lazy" decoding="async" alt="Terraza con suelo de madera, mesa para seis y la corredera del salón abierta">
+        </button>
         <figcaption>
           <h3 id="estancia-nombre"></h3>
           <p id="estancia-texto"></p>
-          <p class="fuente">Foto de la ficha publicada.</p>
+          <p class="fuente">Foto de la ficha publicada. Pulsa la estancia para verla a pantalla completa.</p>
         </figcaption>
       </figure>
     </div>
@@ -103,6 +106,25 @@
     <button type="button" data-luz="noche" aria-pressed="false">Noche</button>
   </div>
 </div>
+
+<dialog class="sala" id="sala" aria-labelledby="sala-nombre">
+  <img class="sala-foto" id="sala-foto" src="../assets/por-dentro/costa-adeje-torviscas/foto-terraza-1500.webp" width="1500" height="1000" loading="lazy" decoding="async" alt="Terraza con suelo de madera, mesa para seis y la corredera del salón abierta">
+  <button class="sala-volver" type="button" id="sala-volver">
+    <img class="sala-mini" data-src="../assets/por-dentro/costa-adeje-torviscas/maqueta-dia.webp" width="900" height="1592" decoding="async" alt="">
+    <span>Volver a la maqueta</span>
+  </button>
+  <button class="pildora accion sala-visita" type="button" id="sala-visita">Pedir visita</button>
+  <div class="sala-pie">
+    <p class="ref" id="sala-cuenta"></p>
+    <h2 id="sala-nombre"></h2>
+    <p id="sala-texto"></p>
+  </div>
+  <nav class="sala-nav" aria-label="Estancias">
+    <button type="button" class="sala-paso" id="sala-ant" aria-label="Estancia anterior">‹</button>
+    <ol id="sala-lista"></ol>
+    <button type="button" class="sala-paso" id="sala-sig" aria-label="Estancia siguiente">›</button>
+  </nav>
+</dialog>
 
 <dialog class="visita" id="visita" aria-labelledby="visita-titulo">
   <form id="visita-form" method="dialog">
@@ -124,7 +146,7 @@
   </form>
 </dialog>
 
-<script type="application/json" id="por-dentro-datos">{"vivienda":{"ref":"111258127","titulo":"Apartamento reformado con terraza y vistas a la piscina","zona":"Torviscas Centro y Alto","precio":"395.000 €","whatsapp":"34667384965"},"plano":{"pxPorMetro":150,"x0":340,"y0":90,"yMin":-5.4},"estancias":[{"id":"terraza","nombre":"Terraza","texto":"Con vistas a la piscina de la comunidad.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-terraza.webp","alt":"Terraza con suelo de madera, mesa para seis y la corredera del salón abierta","maqueta":[[131,50],[578,50],[599,356],[121,356]],"plano":[[0,-5.4],[7.75,-5.4],[7.75,0],[0,0]]},{"id":"salon","nombre":"Salón","texto":"Salón-comedor con salida directa a la terraza.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-salon.webp","alt":"Salón con sofá en L, mesa baja y la terraza al fondo","maqueta":[[121,367],[321,367],[323,566],[363,566],[363,681],[104,684]],"plano":[[0,0],[3.55,0],[3.55,3.88],[4.45,3.88],[4.45,5.71],[0,5.71]]},{"id":"habitacion-1","nombre":"Habitación 1","texto":"Dormitorio con cama doble y armario empotrado.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-habitacion-1.webp","alt":"Dormitorio con cama doble, mesillas y ventana con cortinas","maqueta":[[331,367],[549,367],[563,563],[331,566]],"plano":[[3.55,0],[6.96,0],[6.96,3.88],[3.55,3.88]]},{"id":"bano","nombre":"Baño","texto":"Baño reformado, con ducha.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-bano.webp","alt":"Baño con ducha de mampara, lavabo suspendido e inodoro","maqueta":[[368,572],[556,572],[567,673],[367,676]],"plano":[[4.45,3.88],[6.96,3.88],[6.96,5.71],[4.45,5.71]]},{"id":"habitacion-2","nombre":"Habitación 2","texto":"Segundo dormitorio, con ventana al exterior.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-habitacion-2.webp","alt":"Dormitorio con dos camas individuales y ventana","maqueta":[[322,686],[581,686],[601,909],[322,909]],"plano":[[3.19,5.71],[6.96,5.71],[6.96,8.85],[3.19,8.85]]},{"id":"cocina","nombre":"Cocina","texto":"Cocina amplia, abierta al salón, con barra.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-cocina.webp","alt":"Cocina con muebles blancos, encimera de madera y barra con taburetes","maqueta":[[165,689],[302,689],[302,1036],[97,1036],[99,968],[163,968]],"plano":[[1.1,5.71],[3.19,5.71],[3.19,11.36],[0,11.36],[0,9.95],[1.1,9.95]]}]}</script>
-<script src="por-dentro.js?v=2ab559194f" defer></script>
+<script type="application/json" id="por-dentro-datos">{"vivienda":{"ref":"111258127","titulo":"Apartamento reformado con terraza y vistas a la piscina","zona":"Torviscas Centro y Alto","precio":"395.000 €","whatsapp":"34667384965"},"plano":{"pxPorMetro":150,"x0":340,"y0":90,"yMin":-5.4},"estancias":[{"id":"terraza","nombre":"Terraza","texto":"Con vistas a la piscina de la comunidad.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-terraza.webp","fotoGrande":"../assets/por-dentro/costa-adeje-torviscas/foto-terraza-1500.webp","alt":"Terraza con suelo de madera, mesa para seis y la corredera del salón abierta","maqueta":[[131,50],[578,50],[599,356],[121,356]],"plano":[[0,-5.4],[7.75,-5.4],[7.75,0],[0,0]]},{"id":"salon","nombre":"Salón","texto":"Salón-comedor con salida directa a la terraza.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-salon.webp","fotoGrande":"../assets/por-dentro/costa-adeje-torviscas/foto-salon-1500.webp","alt":"Salón con sofá en L, mesa baja y la terraza al fondo","maqueta":[[121,367],[321,367],[323,566],[363,566],[363,681],[104,684]],"plano":[[0,0],[3.55,0],[3.55,3.88],[4.45,3.88],[4.45,5.71],[0,5.71]]},{"id":"habitacion-1","nombre":"Habitación 1","texto":"Dormitorio con cama doble y armario empotrado.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-habitacion-1.webp","fotoGrande":"../assets/por-dentro/costa-adeje-torviscas/foto-habitacion-1-1500.webp","alt":"Dormitorio con cama doble, mesillas y ventana con cortinas","maqueta":[[331,367],[549,367],[563,563],[331,566]],"plano":[[3.55,0],[6.96,0],[6.96,3.88],[3.55,3.88]]},{"id":"bano","nombre":"Baño","texto":"Baño reformado, con ducha.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-bano.webp","fotoGrande":"../assets/por-dentro/costa-adeje-torviscas/foto-bano-1500.webp","alt":"Baño con ducha de mampara, lavabo suspendido e inodoro","maqueta":[[368,572],[556,572],[567,673],[367,676]],"plano":[[4.45,3.88],[6.96,3.88],[6.96,5.71],[4.45,5.71]]},{"id":"habitacion-2","nombre":"Habitación 2","texto":"Segundo dormitorio, con ventana al exterior.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-habitacion-2.webp","fotoGrande":"../assets/por-dentro/costa-adeje-torviscas/foto-habitacion-2-1500.webp","alt":"Dormitorio con dos camas individuales y ventana","maqueta":[[322,686],[581,686],[601,909],[322,909]],"plano":[[3.19,5.71],[6.96,5.71],[6.96,8.85],[3.19,8.85]]},{"id":"cocina","nombre":"Cocina","texto":"Cocina amplia, abierta al salón, con barra.","foto":"../assets/por-dentro/costa-adeje-torviscas/foto-cocina.webp","fotoGrande":"../assets/por-dentro/costa-adeje-torviscas/foto-cocina-1500.webp","alt":"Cocina con muebles blancos, encimera de madera y barra con taburetes","maqueta":[[165,689],[302,689],[302,1036],[97,1036],[99,968],[163,968]],"plano":[[1.1,5.71],[3.19,5.71],[3.19,11.36],[0,11.36],[0,9.95],[1.1,9.95]]}]}</script>
+<script src="por-dentro.js?v=7bc1c323e3" defer></script>
 </body>
 </html>

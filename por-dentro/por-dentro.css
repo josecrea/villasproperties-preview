@@ -21,8 +21,8 @@
   --par-activo: var(--tinta);
   --par-activo-texto: var(--papel);
 
-  --dur: 1300ms;
-  --curva: cubic-bezier(.2, .7, .1, 1);
+  --dur: 1500ms;
+  --curva: cubic-bezier(.5, 0, .15, 1);
   --borde: clamp(18px, 3.2vw, 44px);
 }
 
@@ -140,7 +140,7 @@ html[data-luz="noche"] .fuera-noche { opacity: 1; }
 .cifras { margin-bottom: 28px; font-size: clamp(1rem, 1.35vw, 1.1875rem); max-width: 64ch; }
 
 html[data-vista="dentro"] .fuera {
-  transform: scale(1.32); opacity: 0; visibility: hidden; pointer-events: none;
+  transform: scale(1.5) translateY(7%); opacity: 0; visibility: hidden; pointer-events: none;
   transition: transform var(--dur) var(--curva), opacity calc(var(--dur) * .75) ease, visibility 0s linear var(--dur);
 }
 
@@ -177,8 +177,8 @@ html[data-vista="fuera"] .dentro {
 }
 .estancias .num { font-size: .8125rem; font-weight: 600; letter-spacing: .08em; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
 .estancias button:hover { padding-left: 8px; }
-.estancias button[aria-pressed="true"] { padding-left: 14px; color: var(--marco); font-weight: 650; }
-.estancias button[aria-pressed="true"] .num { color: inherit; }
+.estancias button.activa { padding-left: 14px; color: var(--marco); font-weight: 650; }
+.estancias button.activa .num { color: inherit; }
 
 .vistas { margin-top: 16px; font-size: .875rem; font-weight: 600; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
 .todo-visto { margin-top: 4px; font-weight: 500; }
@@ -195,7 +195,7 @@ html[data-vista="fuera"] .dentro {
   transform-origin: 50% 62%;
   transition: transform var(--dur) var(--curva), opacity calc(var(--dur) * .6) ease;
 }
-html[data-vista="fuera"] .lamina { transform: translateY(16%) rotateX(44deg) scale(.5); opacity: 0; }
+html[data-vista="fuera"] .lamina { transform: translateY(26%) rotateX(62deg) rotateZ(-9deg) scale(.42); opacity: 0; }
 
 .capa {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
@@ -219,7 +219,23 @@ html[data-modo="plano"] .zonas.con-seleccion .velo { opacity: .5; }
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
 .zonas.con-seleccion .contorno { opacity: 1; }
-/* Puntos que invitan a tocar cada estancia; rellenos cuando ya se ha visto. */
+/* Rótulos: el nombre de cada estancia sobre la maqueta. El punto se rellena cuando ya se ha visto. */
+.rotulos { position: absolute; inset: 0; pointer-events: none; transition: opacity .4s ease, visibility 0s linear 0s; }
+html[data-modo="plano"] .rotulos { opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s; }
+.rotulo {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 8px;
+  border: 1px solid var(--linea); border-radius: 999px; background: var(--par-fondo); color: var(--texto);
+  font-size: .8125rem; font-weight: 600; line-height: 1.2; white-space: nowrap;
+  transition: background-color .25s ease, color .25s ease, opacity .3s ease, border-color .25s ease;
+}
+.rotulo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--marco); flex: none; }
+.rotulo.vista::before { background: var(--marco); }
+.lamina.con-seleccion .rotulo:not(.activa) { opacity: .55; }
+.rotulo.activa { background: var(--par-activo); color: var(--par-activo-texto); border-color: transparent; }
+.rotulo.activa::before { border-color: currentColor; background: currentColor; }
+
+/* En el plano, que ya lleva los nombres escritos, basta un punto por estancia. */
 .zonas .punto {
   fill: var(--papel); stroke: var(--marco); stroke-width: 2.5; vector-effect: non-scaling-stroke;
   pointer-events: none; transform-box: fill-box; transform-origin: center;
@@ -240,6 +256,7 @@ html[data-modo="plano"] .zonas.con-seleccion .velo { opacity: .5; }
 .datos dd { font-weight: 500; }
 
 .estancia { scroll-margin: 84px 0 100px; }
+.ampliar { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 4px; overflow: hidden; }
 .estancia img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; background: var(--papel-2); }
 .estancia figcaption { padding-top: 18px; }
 .estancia h3 { font-size: clamp(1.5rem, 2vw, 2rem); font-weight: 600; letter-spacing: -.015em; line-height: 1.1; margin-bottom: 8px; }
@@ -266,6 +283,56 @@ html[data-modo="plano"] .zonas.con-seleccion .velo { opacity: .5; }
 }
 .par button[aria-pressed="true"] { background: var(--par-activo); color: var(--par-activo-texto); }
 html[data-vista="fuera"] #par-modo { display: none; }
+
+/* ── La sala: la foto de la estancia a pantalla completa ────── */
+
+.sala {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: var(--tinta-profunda); color: #fff;
+}
+.sala::backdrop { background: var(--tinta-profunda); }
+.sala-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sala::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(16, 20, 22, .84) 0%, rgba(16, 20, 22, .42) 30%, rgba(16, 20, 22, 0) 56%),
+    linear-gradient(to bottom, rgba(16, 20, 22, .5) 0%, rgba(16, 20, 22, 0) 20%);
+}
+.sala > *:not(.sala-foto) { z-index: 2; }
+.sala-volver {
+  position: absolute; top: 14px; left: var(--borde);
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 5px 16px 5px 5px;
+  border: 1px solid rgba(255, 255, 255, .4); border-radius: 12px;
+  background: rgba(16, 20, 22, .6); color: #fff; font-weight: 600;
+}
+.sala-volver:hover { background: rgba(16, 20, 22, .82); }
+.sala-mini { width: 30px; height: 46px; object-fit: cover; border-radius: 6px; background: #faf8f5; }
+.sala-visita { position: absolute; top: 18px; right: var(--borde); }
+.sala-pie { position: absolute; left: var(--borde); right: var(--borde); bottom: 96px; max-width: 640px; }
+.sala-pie .ref { color: rgba(255, 255, 255, .82); font-variant-numeric: tabular-nums; }
+.sala-pie h2 { margin: 10px 0 8px; font-size: clamp(2.1rem, 4.6vw, 4rem); font-weight: 600; line-height: 1.03; letter-spacing: -.022em; }
+.sala-pie p:last-child { font-size: clamp(1rem, 1.35vw, 1.1875rem); max-width: 46ch; }
+.sala-nav {
+  position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 2px; padding: 4px; max-width: calc(100vw - 24px);
+  border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; background: rgba(16, 20, 22, .68);
+}
+.sala-nav ol { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.sala-nav ol::-webkit-scrollbar { display: none; }
+.sala-nav li { flex: none; }
+.sala-nav button {
+  min-height: 44px; padding: 0 15px; border: 0; border-radius: 999px; background: none;
+  color: #fff; font-size: .9375rem; font-weight: 600; white-space: nowrap;
+  transition: background-color .25s ease, color .25s ease;
+}
+.sala-nav button:hover { background: rgba(255, 255, 255, .16); }
+.sala-nav button[aria-current="true"] { background: var(--papel); color: var(--tinta-profunda); }
+.sala-nav .sala-paso { min-width: 44px; padding: 0; font-size: 1.375rem; line-height: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .sala[open] .sala-foto { animation: sala-entra .7s cubic-bezier(.2, .7, .1, 1); }
+  @keyframes sala-entra { from { transform: scale(1.06); } to { transform: none; } }
+}
 
 /* ── Pedir visita ───────────────────────────────────────────── */
 
@@ -332,10 +399,18 @@ html[data-vista="fuera"] #par-modo { display: none; }
     min-height: 48px; padding: 0 18px; gap: 8px; font-size: 1rem;
     border: 1px solid var(--linea); border-radius: 999px;
   }
-  .estancias button:hover, .estancias button[aria-pressed="true"] { padding-left: 18px; }
-  .estancias button[aria-pressed="true"] { background: var(--par-activo); color: var(--par-activo-texto); border-color: transparent; }
+  .estancias button:hover, .estancias button.activa { padding-left: 18px; }
+  .estancias button.activa { background: var(--par-activo); color: var(--par-activo-texto); border-color: transparent; }
   .pista { margin-bottom: 14px; }
 
+  .rotulo { padding: 3px 8px 3px 6px; gap: 5px; }
+  .rotulo::before { width: 6px; height: 6px; }
+  .sala-volver { left: 12px; top: 10px; }
+  .sala-volver span { font-size: .9375rem; }
+  .sala-visita { right: 12px; top: 14px; padding: 0 18px; }
+  .sala-pie { left: 20px; right: 20px; bottom: 86px; }
+  .sala-nav { bottom: 14px; }
+  .sala-nav button { min-height: 48px; }
   .barra { bottom: 14px; gap: 8px; }
   .par button { min-height: 48px; min-width: 70px; padding: 0 14px; }
 }
@@ -343,4 +418,10 @@ html[data-vista="fuera"] #par-modo { display: none; }
 @media (prefers-reduced-motion: reduce) {
   :root { --dur: 1ms; }
   *, *::before, *::after { transition-duration: 1ms !important; animation: none !important; }
+}
+
+/* En vertical, una foto apaisada a sangre se quedaría en una franja: se enseña entera. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .sala-foto { object-fit: contain; object-position: center 34%; }
+  .sala::after { background: linear-gradient(to top, rgba(16, 20, 22, .9) 0%, rgba(16, 20, 22, 0) 46%); }
 }
