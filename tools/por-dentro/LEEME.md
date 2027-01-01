@@ -1,0 +1,100 @@
+# «La vivienda por dentro» — cómo funciona y cómo se hace otra
+
+Página de una sola pantalla por vivienda: `por-dentro/<slug>.html`. Se llega desde el botón
+«Ver la vivienda por dentro» de la ficha.
+
+1. **Por fuera:** una foto de la ficha a toda pantalla, con el título y las cifras.
+2. **Vuelo:** la cámara baja sobre un modelo 3D de la vivienda (muros levantados desde el plano)
+   y aterriza sobre la maqueta.
+3. **Por dentro:** la maqueta amueblada, a pantalla completa y siempre en vertical. Cada estancia
+   lleva su nombre; al pulsarla se abre su foto a pantalla completa.
+4. **Maqueta / Plano** y **Día / Noche.**
+5. **Pedir visita:** día y mañana o tarde → WhatsApp con el mensaje escrito. No guarda datos.
+
+## Reglas que puso Jose (1-ene-2027). No se discuten
+
+| Regla | Qué significa |
+|---|---|
+| **El interior no se recrea** | El interior es la maqueta aprobada por Jose. Si se genera una imagen con entorno, el interior original se pega encima. |
+| **No se inventan construcciones colindantes** | Ni muros, ni terrazas vecinas, ni tejados. Solo se dibuja lo que consta (ficha, fotos, ortofoto). Lo que no se sabe, base lisa. |
+| **Siempre en vertical** | La vivienda se enseña de pie, como está dibujado el plano, también en pantallas apaisadas. |
+| **Sin metros por estancia** | El plano es orientativo. Las cifras salen de `properties-data.js`. |
+| **Nada de Google Maps copiado** | La referencia aérea es la ortofoto pública de GRAFCAN o del IGN, y solo como referencia. |
+
+## Qué hay en el repositorio
+
+| Fichero | Para qué |
+|---|---|
+| `tools/por-dentro/<slug>.json` | Datos de la página: estancias, zonas, fotos, maqueta, plano y modelo 3D. **Sin cifras de la vivienda.** |
+| `tools/por-dentro/<slug>.plano-2d.json` | El plano 2D en metros (formato de la skill `plano-2d-boceto`). Fuente del modelo 3D. |
+| `assets/por-dentro/<slug>/` | Imágenes en WebP. |
+| `tools/build-por-dentro.js` | Genera `por-dentro/<slug>.html`. Tiene `--check`. |
+| `tools/plano-a-modelo.js` | Del plano 2D saca muros y suelos, ajusta la cámara a la maqueta y escribe `modelo` en el JSON. |
+| `tools/encajar-entorno.js` | Mide dónde quedó la vivienda dentro de la imagen con entorno (`maqueta.marco`). |
+| `por-dentro/por-dentro.css`, `por-dentro/por-dentro.js` | Estilos y motor, comunes a todas las viviendas. Sin dependencias. |
+| `tools/build-fichas.js`, `property.js` | Pintan el botón en la ficha si existe `tools/por-dentro/<slug>.json`. |
+
+## Cómo se hace una vivienda nueva
+
+Hace falta **un boceto de la distribución hecho por quien conoce la vivienda** (Jose lo dibuja a
+mano y manda la foto). Sin boceto no hay página: la distribución no se deduce de las fotos.
+
+1. **Plano 2D.** Con la skill `plano-2d-boceto`: boceto → `plano-2d.json` → PNG del plano. Jose
+   lo revisa.
+2. **Maqueta.** Receta en `~/.claude/skills/plano-2d-boceto/tinyhouse-3d.md`: el plano más una
+   foto real por estancia → maqueta sin techo vista desde arriba (9:16). Se corrige **editando**,
+   no regenerando. **Jose la aprueba.** A partir de aquí el interior no se toca.
+3. **Versiones de la maqueta** (ediciones con «keep EXACTLY identical… change ONLY…»; salen
+   alineadas al píxel): fondo claro liso y noche.
+4. **Entorno, solo si consta qué hay fuera.** Lienzo gris 3:4 con la maqueta de fondo claro
+   pegada en posición conocida, más la ortofoto recortada como segunda referencia. En el prompt,
+   qué va y **qué no puede dibujar** («NO walls, NO neighbouring terraces, NO buildings, NO
+   roofs…»). Después la noche, como edición de esa imagen. Si no se sabe qué hay fuera, no se
+   hace entorno: la página funciona igual con la maqueta sobre base lisa.
+5. **Encaje e interior original.**
+   `node tools/encajar-entorno.js <maqueta-fondo-claro.png> <con-entorno.png> x y w h` da el
+   `marco`. Con ese marco se pega la maqueta original encima de la imagen con entorno (silueta
+   de la vivienda + `ffmpeg overlay`), de día y de noche.
+6. **Imágenes a WebP** en `assets/por-dentro/<slug>/`: foto de entrada de día y de noche a 800 y
+   1500 px, maqueta (o entorno) de día y de noche, plano recortado, y por estancia una foto de
+   900 px y otra de 1500 px.
+7. **JSON de la vivienda.** Copiar el de Torviscas y cambiar: estancias (nombre, texto sin
+   metros, fotos, texto alternativo), zona de cada estancia sobre la maqueta (a ojo, sobre un
+   lienzo de 622 × 1100) y sobre el plano (en metros, salen del `plano-2d.json`), recorte del
+   plano y `marco` si hay entorno.
+8. **Modelo 3D del vuelo.**
+   `node tools/plano-a-modelo.js tools/por-dentro/<slug>.plano-2d.json <slug>`. Avisa si el
+   ajuste con la maqueta pasa de 12 px.
+9. **Generar y comprobar.**
+   ```bash
+   node tools/build-por-dentro.js && node tools/build-fichas.js
+   node tools/build-por-dentro.js --check && node tools/build-fichas.js --check
+   bash tools/sellar.sh        # solo si cambia property.js o algo con ?v= en la raíz
+   ```
+   Mirar capturas a 1440, 768 y 390 px, de día y de noche, y probar el vuelo y las estancias.
+10. **Rama y PR.** Fusionar en `main` publica.
+
+## Trampas que ya costaron tiempo
+
+- **Leer los datos de `origin/main`.** Una rama vieja tenía otras cifras de la misma vivienda.
+- **La página va en subcarpeta y con `noindex`.** `build-fichas.js` borra todo `vivienda-*.html`
+  sin vivienda y `build-seo.js` reescribe el `<head>` de lo que hay en la raíz.
+- **La maqueta no guarda las proporciones del plano.** Por eso `plano-a-modelo.js` lleva cada
+  línea del plano a donde la maqueta la dibuja; el modelo vale para el vuelo, no para medir.
+- **Las zonas «maqueta» se trazan a la altura de la coronación de los muros**, no del suelo. El
+  motor baja el modelo una altura de muro para que aterricen las tapas.
+- **El generador de imágenes mueve y agranda la vivienda** (un 2-3 %) al añadir el entorno: de
+  ahí `encajar-entorno.js`.
+- **Higgsfield tiene dos cuentas conectadas.** La de pago es la del servidor `higgsfield-josan`;
+  el conector de claude.ai es una «starter» con límite diario. Los identificadores de imagen no
+  valen de una cuenta a otra.
+- **Un `<img loading="lazy">` dentro de algo oculto** hace que `img.decode()` no termine nunca
+  (se cuelgan los guiones de capturas).
+
+## Estado (1-ene-2027)
+
+| Vivienda | Estado |
+|---|---|
+| `costa-adeje-torviscas` | Hecha, con entorno (jardín y piscina por el lado de la terraza). |
+| `las-chafiras-biltmore` | Tiene plano 2D y boceto. Falta la maqueta, que tiene que aprobar Jose. |
+| `cabo-blanco-arona`, `los-abrigos-granadilla`, `casco-adeje-la-paz`, `el-fraile-2hab`, `el-fraile-loft` | Sin boceto ni plano. No se pueden hacer hasta que Jose dibuje la distribución. |

@@ -51,6 +51,8 @@ const euro = (v) => `${miles(v)} €`;
 const archivo = (p) => `${PREFIJO}${p.slug}.html`;
 const urlDe = (p) => `${BASE}/${archivo(p)}`;
 const enVenta = (p) => p.status === 'En venta';
+/* «La vivienda por dentro» (tools/build-por-dentro.js): solo si esa vivienda tiene sus datos. */
+const porDentro = (p) => (enVenta(p) && fs.existsSync(path.join(__dirname, 'por-dentro', `${p.slug}.json`)) ? `por-dentro/${p.slug}.html` : '');
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
 /* Se lee de property.html para no duplicar el CSP ni la lista de scripts: si cambian
@@ -175,7 +177,7 @@ ${csp}
 <a class="skip-link" href="#propertyView">Saltar al contenido</a>
 <header class="header solid"></header>
 
-<main id="propertyView">
+<main id="propertyView"${porDentro(p) ? ` data-por-dentro="${porDentro(p)}"` : ''}>
   <section class="phero">
     <div class="wrap">
       <nav class="pbread" aria-label="Migas de pan">
@@ -204,7 +206,7 @@ ${fotos.map((src, i) => `      <img src="${E(src)}" alt="${E(p.title)} — ${E(p
       <div><small>Baños</small><strong>${p.baths}</strong></div>
       <div><small>Año</small><strong>${p.year}</strong></div>
     </div>
-  </div></section>
+${porDentro(p) ? `    <p class="pdentro" style="margin:22px 0 0"><a class="btn green" style="min-height:48px;padding-inline:22px" href="${porDentro(p)}">Ver la vivienda por dentro</a></p>\n` : ''}  </div></section>
   <section class="section tight"><div class="wrap pmain"><div class="pcol">
     <div class="eye">La propiedad</div>
     <h2 class="ph2">${E(p.highlight)}</h2>

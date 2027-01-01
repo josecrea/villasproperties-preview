@@ -427,3 +427,29 @@ páginas. `vp-safe.js` es el que neutraliza el HTML de los datos y bloquea
   pasada y 0 en la siguiente: medía elementos de un menú cerrado, fuera de
   pantalla, mientras el JS los montaba. Se arregló filtrando por posición, no
   subiendo el tiempo de espera.
+
+---
+
+## «La vivienda por dentro» (`por-dentro/<slug>.html`) — 01-01-2027
+
+Página de una pantalla por vivienda (foto → maqueta → estancias → plano → día/noche → visita).
+La escribe `tools/build-por-dentro.js` desde `properties-data.js` y `tools/por-dentro/<slug>.json`.
+
+| Regla | Si la rompes |
+|---|---|
+| Vive en la subcarpeta `por-dentro/`, no en la raíz ni como `vivienda-*.html` | `build-fichas.js` la **borra** por huérfana, o `build-seo.js` le reescribe el `<head>` y la mete en el sitemap |
+| `noindex,follow` + canonical a la ficha | compite en Google con la ficha usando su mismo título |
+| Ninguna cifra en `tools/por-dentro/<slug>.json` ni metros por estancia | el plano es orientativo: se publicarían medidas que no cuadran con la ficha |
+| `data-por-dentro` en el `<main>` de la ficha, leído por `property.js` antes de pintar | el botón desaparece en cuanto carga el JavaScript |
+| Orden: `build-por-dentro` → `build-fichas` → `sellar.sh` | la ficha enlaza a una página que no existe, o el navegador sirve el `property.js` viejo |
+
+| El modelo 3D del vuelo (`modelo` en el JSON) lo escribe `tools/plano-a-modelo.js` desde el plano 2D; no se edita a mano | el modelo deja de aterrizar sobre la maqueta (sus coordenadas están ajustadas a ella, no son metros reales) |
+| Si se cambia la maqueta o las zonas «maqueta» de las estancias, se vuelve a ejecutar `plano-a-modelo.js` | el modelo y la maqueta no coinciden al final del vuelo (el script avisa si el desvío pasa de 12 px) |
+| El entorno de la maqueta (jardín, caminos, piscina) es una **recreación ilustrativa**, y la página lo dice | se presentaría como real la posición de la vivienda dentro de la urbanización, que no se publica |
+| `maqueta.marco` del JSON sale de `tools/encajar-entorno.js` (maqueta sola contra maqueta con entorno) | rótulos, zonas y modelo 3D dejan de caer sobre la vivienda |
+| Las imágenes aéreas de Google Maps no se copian a la web; la referencia usada es la ortofoto pública de GRAFCAN/IGN, y solo como referencia | problema de licencia |
+| **Solo se recrea el exterior** (orden de Jose, 01-01-2027): el interior de la imagen con entorno es la maqueta original pegada encima | se publicaría un interior «reinventado» por el generador de imágenes en vez del aprobado |
+| **No se inventan construcciones colindantes** (orden de Jose, 01-01-2027): ni muros, ni terrazas vecinas, ni tejados. El entorno es solo jardín y piscina por el lado de la terraza; alrededor de la parte construida, base lisa | se enseñaría como real algo que nadie sabe cómo es |
+| **La vivienda va siempre en vertical** (orden de Jose, 01-01-2027), con la terraza arriba, también en pantallas apaisadas | se tumbaría para llenar la pantalla, y Jose ya lo ha rechazado |
+
+Comprobación: `node tools/build-por-dentro.js --check && node tools/build-fichas.js --check`.
