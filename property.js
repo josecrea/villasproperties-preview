@@ -28,6 +28,9 @@
   /* vivienda-<slug>.html (tools/build-fichas.js) fija su vivienda con VP_FICHA_REF: ya
      trae title, description y JSON-LD propios en el HTML y aquí no se pisan. */
   const fichaFija = window.VP_FICHA_REF || null;
+  /* «La vivienda por dentro»: build-fichas.js deja la dirección en el <main> de las fichas
+     que la tienen. Se lee ANTES de pintar, porque pintar sustituye el HTML prerenderizado. */
+  const porDentro = /^por-dentro\/[a-z0-9-]+\.html$/.test(root.dataset.porDentro || '') ? root.dataset.porDentro : '';
   const refPedida = fichaFija || params.get('ref');
   const property = props.find((p) => p.ref === refPedida || p.slug === refPedida) || props[0];
 
@@ -273,6 +276,7 @@
           <div><small>Planta</small><strong>${property.floor.split(' ')[0]}</strong></div>
           <div><small>Año</small><strong>${property.year}</strong></div>
         </div>
+        ${porDentro ? `<p class="pdentro" style="margin:22px 0 0"><a class="btn green" style="min-height:48px;padding-inline:22px" href="${porDentro}">Ver la vivienda por dentro</a></p>` : ''}
       </div>
     </section>
 

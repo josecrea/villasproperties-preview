@@ -1,0 +1,279 @@
+#!/usr/bin/env node
+/* build-por-dentro.js — «La vivienda por dentro»: por-dentro/<slug>.html
+ *
+ * QUÉ ES
+ * ------
+ * Una página de una sola pantalla por vivienda: foto a sangre → maqueta amueblada sin
+ * techo → estancias que se iluminan y enseñan su foto → plano → día/noche → pedir visita.
+ * A ella se llega desde el botón «Ver la vivienda por dentro» de la ficha
+ * (tools/build-fichas.js lo pinta en el HTML y property.js en la ficha interactiva,
+ * los dos solo si existe tools/por-dentro/<slug>.json).
+ *
+ * DE DÓNDE SALE CADA COSA
+ * -----------------------
+ *   · precio, metros, título, zona, referencia → properties-data.js (FUENTE ÚNICA)
+ *   · estancias, zonas, fotos, textos          → tools/por-dentro/<slug>.json
+ *   · imágenes                                 → assets/por-dentro/<slug>/
+ * En el JSON no va ninguna cifra de la vivienda: el plano es orientativo y sin escala,
+ * y por eso tampoco se enseñan metros por estancia.
+ *
+ * POR QUÉ EN UNA SUBCARPETA Y CON NOINDEX
+ * ---------------------------------------
+ *   · build-fichas.js BORRA todo vivienda-*.html que no tenga vivienda en los datos.
+ *   · build-seo.js reescribe el <head> de todo *.html de la raíz y lo mete en el sitemap.
+ * Aquí no queremos ninguna de las dos cosas: la página repite el título de la ficha, así
+ * que va con canonical a la ficha y noindex,follow. La que posiciona es la ficha.
+ *
+ * SE REGENERA, NO SE EDITA
+ * ------------------------
+ *   node tools/build-por-dentro.js           escribe
+ *   node tools/build-por-dentro.js --check   no escribe; sale con 1 si algo está desfasado
+ * Orden tras tocar datos:  build-por-dentro → build-fichas → build-seo → sellar.sh
+ * Una vivienda que deja de estar «En venta» pierde su página (y la ficha, el botón).
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const RAIZ = path.join(__dirname, '..');
+const BASE = 'https://villasproperties.es';
+const DATOS = path.join(__dirname, 'por-dentro');
+const SALIDA = 'por-dentro';
+const CHECK = process.argv.includes('--check');
+const WA = '34667384965';
+
+global.window = {};
+require(path.join(RAIZ, 'properties-data.js'));
+const props = global.window.VP_PROPERTIES || [];
+if (!props.length) { console.error('[por-dentro] properties-data.js vacío: no se toca nada.'); process.exit(1); }
+
+const E = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const miles = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const euro = (v) => `${miles(v)} €`;
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const enVenta = (p) => p.status === 'En venta';
+
+/* El CSP se lee de property.html, como hace build-fichas: si cambia allí, esta página lo hereda. */
+const plantilla = fs.readFileSync(path.join(RAIZ, 'property.html'), 'utf8');
+const csp = (plantilla.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/) || [''])[0];
+if (!csp) { console.error('[por-dentro] property.html no trae el CSP esperado.'); process.exit(1); }
+
+/* El sello de caché sale del contenido: mismo fichero, mismo sello (y --check es estable). */
+const sello = (rel) => crypto.createHash('sha1').update(fs.readFileSync(path.join(RAIZ, rel))).digest('hex').slice(0, 10);
+
+const fallo = (slug, msg) => { console.error(`[por-dentro] ${slug}: ${msg}`); process.exit(1); };
+
+function validar(slug, d) {
+  const dir = path.join(RAIZ, 'assets', 'por-dentro', slug);
+  const hay = (f) => fs.existsSync(path.join(dir, f));
+  const falta = [
+    `${d.fuera.dia.base}-800.webp`, `${d.fuera.dia.base}-1500.webp`,
+    `${d.fuera.noche.base}-800.webp`, `${d.fuera.noche.base}-1500.webp`,
+    d.maqueta.dia, d.maqueta.noche, d.plano.archivo, ...d.estancias.map((e) => e.foto),
+  ].filter((f) => !hay(f));
+  if (falta.length) fallo(slug, `faltan imágenes en assets/por-dentro/${slug}/: ${falta.join(', ')}`);
+  const ids = new Set();
+  d.estancias.forEach((e) => {
+    if (!/^[a-z0-9-]+$/.test(e.id) || ids.has(e.id)) fallo(slug, `id de estancia repetido o no válido: ${e.id}`);
+    ids.add(e.id);
+    if (!e.nombre || !e.texto || !e.alt) fallo(slug, `a la estancia ${e.id} le falta nombre, texto o alt`);
+    if (/\d\s*m²|\d\s*m2/.test(e.texto)) fallo(slug, `la estancia ${e.id} lleva metros en el texto: el plano es orientativo, no se publican`);
+    ['maqueta', 'plano'].forEach((k) => {
+      if (!Array.isArray(e[k]) || e[k].length < 3) fallo(slug, `la estancia ${e.id} no tiene zona «${k}»`);
+    });
+  });
+}
+
+function pagina(p, d) {
+  const img = `../assets/por-dentro/${p.slug}`;
+  const ficha = `../vivienda-${p.slug}.html`;
+  const cifras = [euro(p.price), `${p.built} m² construidos`, plural(p.beds, 'habitación', 'habitaciones'), plural(p.baths, 'baño', 'baños')].join(' · ');
+  const resumen = [
+    ['Precio', euro(p.price)],
+    ['Superficie', `${p.built} m² construidos · ${p.useful} m² útiles`],
+    ['Distribución', `${plural(p.beds, 'habitación', 'habitaciones')} · ${plural(p.baths, 'baño', 'baños')}`],
+    ['Planta', p.floor],
+    ['Orientación', p.orientation],
+  ].filter(([, v]) => v);
+  const srcset = (base) => `${img}/${base}-800.webp 800w, ${img}/${base}-1500.webp 1500w`;
+  const datos = {
+    vivienda: { ref: p.ref, titulo: p.title, zona: p.zone, precio: euro(p.price), whatsapp: WA },
+    plano: { pxPorMetro: d.plano.pxPorMetro, x0: d.plano.x0, y0: d.plano.y0, yMin: d.plano.yMin },
+    estancias: d.estancias.map((e) => ({ id: e.id, nombre: e.nombre, texto: e.texto, foto: `${img}/${e.foto}`, alt: e.alt, maqueta: e.maqueta, plano: e.plano })),
+  };
+  /* «</» no puede aparecer dentro de un <script>: se escapa al volcar el JSON. */
+  const json = JSON.stringify(datos).replace(/</g, '\\u003c');
+  const t = `${p.titleShort}, por dentro | Villa’s`;
+  const desc = `${p.titleShort} (${p.zone}), estancia por estancia: maqueta amueblada, plano orientativo y fotos. Ref. ${p.ref}.`;
+
+  return `<!doctype html>
+<html lang="es" data-vista="fuera" data-modo="maqueta" data-luz="dia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${E(t)}</title>
+<!-- por-dentro (generado por tools/build-por-dentro.js desde properties-data.js y tools/por-dentro/${p.slug}.json: no editar a mano) -->
+<meta name="description" content="${E(desc)}">
+<link rel="canonical" href="${BASE}/vivienda-${p.slug}.html">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#5f8075">
+<link rel="icon" type="image/webp" href="../assets/brand/logo-placeholder.webp">
+${csp}
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" as="image" href="${img}/${d.fuera.dia.base}-1500.webp" imagesrcset="${srcset(d.fuera.dia.base)}" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="por-dentro.css?v=${sello('por-dentro/por-dentro.css')}">
+</head>
+<body>
+
+<header class="cabecera">
+  <a class="marca" href="../index.html">Villa’s Properties</a>
+  <button class="pildora accion" type="button" id="abrir-visita">Pedir visita</button>
+</header>
+
+<main class="vi" id="vi">
+
+  <section class="fuera" id="fuera" aria-labelledby="titulo">
+    <img class="fuera-foto fuera-dia" src="${img}/${d.fuera.dia.base}-1500.webp"
+         srcset="${srcset(d.fuera.dia.base)}" sizes="100vw"
+         width="${d.fuera.dia.ancho}" height="${d.fuera.dia.alto}" fetchpriority="high" decoding="async"
+         alt="${E(d.fuera.dia.alt)}">
+    <img class="fuera-foto fuera-noche" data-src="${img}/${d.fuera.noche.base}-1500.webp"
+         data-srcset="${srcset(d.fuera.noche.base)}" sizes="100vw"
+         width="${d.fuera.noche.ancho}" height="${d.fuera.noche.alto}" decoding="async"
+         alt="${E(d.fuera.noche.alt)}">
+    <div class="fuera-texto">
+      <p class="ref">Ref. ${E(p.ref)} · ${E(p.zone)}, ${E(p.town)}</p>
+      <h1 id="titulo">${E(p.title)}</h1>
+      <p class="cifras">${E(cifras)}</p>
+      <p class="fuera-botones">
+        <button class="pildora clara" type="button" id="entrar">Ver la vivienda por dentro</button>
+        <a class="enlace" href="${ficha}">Ficha completa</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="dentro" id="dentro" aria-labelledby="titulo-dentro" inert>
+    <div class="indice">
+      <div class="indice-cab">
+        <button class="enlace" type="button" id="salir">← Volver a la foto</button>
+        <p class="ref">Ref. ${E(p.ref)} · ${E(p.zone)}</p>
+        <h2 id="titulo-dentro" tabindex="-1">La vivienda, estancia por estancia</h2>
+      </div>
+      <ol class="estancias" id="estancias" aria-label="Estancias"></ol>
+      <p class="vistas" id="vistas" aria-live="polite"></p>
+      <p class="todo-visto" id="todo-visto" hidden>Ya la conoces por dentro. <button class="enlace" type="button" id="visita-final">¿La vemos en persona?</button></p>
+      <p class="aviso">Maqueta ilustrativa y plano orientativo, sin escala: la distribución y las medidas pueden variar. Los muebles se han tomado de las fotos de la ficha.</p>
+    </div>
+
+    <div class="escena">
+      <div class="lamina" id="lamina">
+        <img class="capa maqueta maqueta-dia" data-src="${img}/${E(d.maqueta.dia)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async"
+             alt="${E(d.maqueta.alt)}">
+        <img class="capa maqueta maqueta-noche" data-src="${img}/${E(d.maqueta.noche)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async" alt="">
+        <img class="capa plano" data-src="${img}/${E(d.plano.archivo)}" width="${d.plano.ancho}" height="${d.plano.alto}" decoding="async"
+             alt="${E(d.plano.alt)}">
+        <svg class="zonas zonas-maqueta" id="zonas-maqueta" viewBox="0 0 ${d.maqueta.lienzo[0]} ${d.maqueta.lienzo[1]}" aria-hidden="true"></svg>
+        <svg class="zonas zonas-plano" id="zonas-plano" viewBox="0 0 ${d.plano.lienzo[0]} ${d.plano.lienzo[1]}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      </div>
+    </div>
+
+    <div class="detalle" aria-live="polite">
+      <div class="resumen" id="resumen">
+        <p class="pista">Pincha una estancia en la maqueta o en la lista para ver su foto.</p>
+        <dl class="datos">
+${resumen.map(([k, v]) => `          <div><dt>${E(k)}</dt><dd>${E(v)}</dd></div>`).join('\n')}
+        </dl>
+        <p class="a-ficha"><a class="enlace" href="${ficha}">Ver la ficha completa</a></p>
+      </div>
+      <figure class="estancia" id="estancia" hidden>
+        <img id="estancia-foto" src="${img}/${E(d.estancias[0].foto)}" width="900" height="675" loading="lazy" decoding="async" alt="${E(d.estancias[0].alt)}">
+        <figcaption>
+          <h3 id="estancia-nombre"></h3>
+          <p id="estancia-texto"></p>
+          <p class="fuente">Foto de la ficha publicada.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<div class="barra" role="group" aria-label="Cómo ver la vivienda">
+  <div class="par" id="par-modo" role="group" aria-label="Vista">
+    <button type="button" data-modo="maqueta" aria-pressed="true">Maqueta</button>
+    <button type="button" data-modo="plano" aria-pressed="false">Plano</button>
+  </div>
+  <div class="par" id="par-luz" role="group" aria-label="Luz">
+    <button type="button" data-luz="dia" aria-pressed="true">Día</button>
+    <button type="button" data-luz="noche" aria-pressed="false">Noche</button>
+  </div>
+</div>
+
+<dialog class="visita" id="visita" aria-labelledby="visita-titulo">
+  <form id="visita-form" method="dialog">
+    <h2 id="visita-titulo">Pedir visita</h2>
+    <p class="visita-sub">Ref. ${E(p.ref)} · ${E(p.titleShort)}. Elige un día y te confirmamos la hora por WhatsApp.</p>
+    <label for="visita-dia">Día</label>
+    <input type="date" id="visita-dia" name="dia" required>
+    <fieldset>
+      <legend>Cuándo te viene mejor</legend>
+      <label class="radio"><input type="radio" name="momento" value="por la mañana" checked> Por la mañana</label>
+      <label class="radio"><input type="radio" name="momento" value="por la tarde"> Por la tarde</label>
+    </fieldset>
+    <label for="visita-nombre">Tu nombre <span class="opcional">(opcional)</span></label>
+    <input type="text" id="visita-nombre" name="nombre" maxlength="60" autocomplete="given-name">
+    <div class="visita-botones">
+      <button class="pildora accion" type="submit" value="enviar">Enviar por WhatsApp</button>
+      <button class="enlace" type="button" id="cerrar-visita">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="application/json" id="por-dentro-datos">${json}</script>
+<script src="por-dentro.js?v=${sello('por-dentro/por-dentro.js')}" defer></script>
+</body>
+</html>
+`;
+}
+
+/* ---------- Escritura (o comprobación) ---------- */
+let desfasados = 0;
+const escribe = (rel, contenido) => {
+  const abs = path.join(RAIZ, rel);
+  const actual = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
+  if (actual === contenido) return;
+  desfasados += 1;
+  if (CHECK) { console.error(`[por-dentro] DESFASADO: ${rel}`); return; }
+  fs.writeFileSync(abs, contenido, 'utf8');
+};
+
+const fuentes = fs.existsSync(DATOS) ? fs.readdirSync(DATOS).filter((f) => f.endsWith('.json')).sort() : [];
+const vigentes = new Set();
+fuentes.forEach((f) => {
+  const slug = f.replace(/\.json$/, '');
+  const d = JSON.parse(fs.readFileSync(path.join(DATOS, f), 'utf8'));
+  if (d.slug !== slug) fallo(slug, `el «slug» del JSON (${d.slug}) no coincide con el nombre del fichero`);
+  const p = props.find((x) => x.slug === slug);
+  if (!p) { console.warn(`[por-dentro] ${slug}: ya no está en properties-data.js; no se genera página`); return; }
+  if (!enVenta(p)) { console.warn(`[por-dentro] ${slug}: estado «${p.status}»; no se genera página`); return; }
+  validar(slug, d);
+  vigentes.add(`${slug}.html`);
+  escribe(`${SALIDA}/${slug}.html`, pagina(p, d));
+});
+
+/* Huérfanas: por-dentro/*.html cuya vivienda ya no está en venta o ya no tiene datos. */
+const dirSalida = path.join(RAIZ, SALIDA);
+(fs.existsSync(dirSalida) ? fs.readdirSync(dirSalida) : []).filter((f) => f.endsWith('.html') && !vigentes.has(f)).forEach((f) => {
+  desfasados += 1;
+  if (CHECK) { console.error(`[por-dentro] HUÉRFANA: ${SALIDA}/${f}`); return; }
+  fs.unlinkSync(path.join(dirSalida, f));
+  console.warn(`[por-dentro] borrada ${SALIDA}/${f}: añade en _redirects  /${SALIDA}/${f}  /properties.html  301`);
+});
+
+if (CHECK) {
+  if (desfasados) { console.error(`[por-dentro] ${desfasados} fichero(s) desfasado(s): ejecuta node tools/build-por-dentro.js`); process.exit(1); }
+  console.log('[por-dentro] al día');
+} else {
+  console.log(`[por-dentro] ${vigentes.size} página(s) · ${desfasados} fichero(s) escritos`);
+}

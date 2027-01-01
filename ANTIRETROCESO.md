@@ -427,3 +427,20 @@ páginas. `vp-safe.js` es el que neutraliza el HTML de los datos y bloquea
   pasada y 0 en la siguiente: medía elementos de un menú cerrado, fuera de
   pantalla, mientras el JS los montaba. Se arregló filtrando por posición, no
   subiendo el tiempo de espera.
+
+---
+
+## «La vivienda por dentro» (`por-dentro/<slug>.html`) — 01-01-2027
+
+Página de una pantalla por vivienda (foto → maqueta → estancias → plano → día/noche → visita).
+La escribe `tools/build-por-dentro.js` desde `properties-data.js` y `tools/por-dentro/<slug>.json`.
+
+| Regla | Si la rompes |
+|---|---|
+| Vive en la subcarpeta `por-dentro/`, no en la raíz ni como `vivienda-*.html` | `build-fichas.js` la **borra** por huérfana, o `build-seo.js` le reescribe el `<head>` y la mete en el sitemap |
+| `noindex,follow` + canonical a la ficha | compite en Google con la ficha usando su mismo título |
+| Ninguna cifra en `tools/por-dentro/<slug>.json` ni metros por estancia | el plano es orientativo: se publicarían medidas que no cuadran con la ficha |
+| `data-por-dentro` en el `<main>` de la ficha, leído por `property.js` antes de pintar | el botón desaparece en cuanto carga el JavaScript |
+| Orden: `build-por-dentro` → `build-fichas` → `sellar.sh` | la ficha enlaza a una página que no existe, o el navegador sirve el `property.js` viejo |
+
+Comprobación: `node tools/build-por-dentro.js --check && node tools/build-fichas.js --check`.

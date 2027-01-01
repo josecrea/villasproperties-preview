@@ -1,0 +1,269 @@
+// La vivienda por dentro — villasproperties.es
+// Foto → maqueta amueblada → estancias con su foto → plano → día/noche → pedir visita.
+// Sin dependencias. Los datos llegan en <script type="application/json" id="por-dentro-datos">,
+// que escribe tools/build-por-dentro.js desde properties-data.js y tools/por-dentro/<slug>.json.
+(() => {
+  'use strict';
+
+  const SVG = 'http://www.w3.org/2000/svg';
+
+  const bloque = document.getElementById('por-dentro-datos');
+  if (!bloque) return;
+  let DATOS;
+  try { DATOS = JSON.parse(bloque.textContent); } catch (e) { return; }
+  const VIVIENDA = DATOS.vivienda;
+  const PLANO = DATOS.plano;
+  const ESTANCIAS = DATOS.estancias;
+
+  // Plano: metros del plano orientativo → píxeles de la imagen del plano.
+  const aPlano = ([x, y]) => [PLANO.x0 + x * PLANO.pxPorMetro, PLANO.y0 + (y - PLANO.yMin) * PLANO.pxPorMetro];
+
+
+  const raiz = document.documentElement;
+  const $ = (id) => document.getElementById(id);
+  const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const estado = { vista: 'fuera', modo: 'maqueta', luz: 'dia', activa: null, fijada: null };
+  const capas = []; // { svg, hueco, contorno, clave }
+  const botones = new Map();
+  const vistas = new Set();   // estancias que el visitante ya ha abierto
+  const marcas = new Map();   // id → puntos dibujados sobre la maqueta y el plano
+
+  // Centro de una zona (centroide por áreas): ahí va el punto que invita a tocarla.
+  const centro = (pts) => {
+    let a = 0; let cx = 0; let cy = 0;
+    pts.forEach(([x1, y1], i) => {
+      const [x2, y2] = pts[(i + 1) % pts.length];
+      const f = x1 * y2 - x2 * y1;
+      a += f; cx += (x1 + x2) * f; cy += (y1 + y2) * f;
+    });
+    return a ? [cx / (3 * a), cy / (3 * a)] : pts[0];
+  };
+
+  const puntos = (lista) => lista.map((p) => p.map((n) => Math.round(n * 10) / 10).join(',')).join(' ');
+  const nodo = (nombre, atributos) => {
+    const n = document.createElementNS(SVG, nombre);
+    Object.entries(atributos).forEach(([k, v]) => n.setAttribute(k, v));
+    return n;
+  };
+
+  // Las imágenes que no se ven al entrar se piden solo cuando hacen falta.
+  function cargar(selector) {
+    document.querySelectorAll(selector).forEach((img) => {
+      if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
+      if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+    });
+  }
+
+  function montarCapa(svg, clave, convertir) {
+    const [, , ancho, alto] = svg.getAttribute('viewBox').split(' ').map(Number);
+    const idMascara = `hueco-${clave}`;
+    const defs = nodo('defs', {});
+    const mascara = nodo('mask', { id: idMascara, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: ancho, height: alto });
+    mascara.append(nodo('rect', { x: 0, y: 0, width: ancho, height: alto, fill: '#fff' }));
+    const hueco = nodo('polygon', { points: '', fill: '#000' });
+    mascara.append(hueco);
+    defs.append(mascara);
+    svg.append(defs);
+    svg.append(nodo('rect', { class: 'velo', x: 0, y: 0, width: ancho, height: alto, mask: `url(#${idMascara})` }));
+    const contorno = nodo('polygon', { class: 'contorno', points: '' });
+    svg.append(contorno);
+    ESTANCIAS.forEach((e) => {
+      const zona = nodo('polygon', { class: 'zona', points: puntos(e[clave].map(convertir)) });
+      // Con ratón, pasar por encima enseña la estancia; un clic la deja fijada (otro clic la suelta).
+      zona.addEventListener('click', (ev) => { fijar(e.id); if (!estado.fijada && ev.pointerType === 'mouse') elegir(e.id); });
+      zona.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse' && !estado.fijada) elegir(e.id); });
+      svg.append(zona);
+    });
+    // Un punto por estancia: dice «esto se toca» y queda relleno cuando ya se ha visto.
+    const radio = ancho * 0.022;
+    ESTANCIAS.forEach((e) => {
+      const [cx, cy] = centro(e[clave].map(convertir));
+      const punto = nodo('circle', { class: 'punto', cx: Math.round(cx), cy: Math.round(cy), r: radio.toFixed(1) });
+      svg.append(punto);
+      marcas.set(e.id, [...(marcas.get(e.id) || []), punto]);
+    });
+    capas.push({ svg, hueco, contorno, clave, convertir });
+  }
+
+  function montarLista() {
+    const lista = $('estancias');
+    ESTANCIAS.forEach((e, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      const num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = String(i + 1).padStart(2, '0');
+      const nom = document.createElement('span');
+      nom.className = 'nom';
+      nom.textContent = e.nombre;
+      b.append(num, nom);
+      b.addEventListener('click', () => fijar(e.id));
+      li.append(b);
+      lista.append(li);
+      botones.set(e.id, b);
+    });
+  }
+
+  function fijar(id) {
+    estado.fijada = estado.fijada === id ? null : id;
+    elegir(estado.fijada);
+  }
+
+  function elegir(id) {
+    if (estado.activa === id) return;
+    estado.activa = id;
+    const e = ESTANCIAS.find((x) => x.id === id) || null;
+
+    botones.forEach((b, clave) => b.setAttribute('aria-pressed', String(clave === id)));
+    capas.forEach((c) => {
+      c.svg.classList.toggle('con-seleccion', Boolean(e));
+      if (e) {
+        const p = puntos(e[c.clave].map(c.convertir));
+        c.hueco.setAttribute('points', p);
+        c.contorno.setAttribute('points', p);
+      }
+    });
+
+    if (e && !vistas.has(e.id)) {
+      vistas.add(e.id);
+      (marcas.get(e.id) || []).forEach((m) => m.classList.add('vista'));
+      botones.get(e.id).classList.add('vista');
+      $('vistas').textContent = `Has visto ${vistas.size} de ${ESTANCIAS.length} estancias`;
+      if (vistas.size === ESTANCIAS.length) $('todo-visto').hidden = false;
+    }
+
+    const ficha = $('estancia');
+    $('resumen').hidden = Boolean(e);
+    ficha.hidden = !e;
+    if (!e) return;
+    const foto = $('estancia-foto');
+    foto.loading = 'eager'; // la ficha ya está a la vista: que no espere al desplazamiento
+    foto.src = e.foto;
+    foto.alt = e.alt;
+    $('estancia-nombre').textContent = e.nombre;
+    $('estancia-texto').textContent = e.texto;
+    ficha.classList.remove('entra');
+    void ficha.offsetWidth; // reinicia la animación de entrada
+    ficha.classList.add('entra');
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      // En pantallas estrechas la foto queda debajo: se acerca para que se vea sin buscarla.
+      const suave = movimientoReducido ? 'auto' : 'smooth';
+      botones.get(id).scrollIntoView({ block: 'nearest', inline: 'center', behavior: suave });
+      ficha.scrollIntoView({ block: 'nearest', behavior: suave });
+    }
+  }
+
+  function pintar() {
+    raiz.dataset.vista = estado.vista;
+    raiz.dataset.modo = estado.modo;
+    raiz.dataset.luz = estado.luz;
+    $('fuera').inert = estado.vista !== 'fuera';
+    $('dentro').inert = estado.vista !== 'dentro';
+    document.querySelectorAll('#par-modo button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === estado.modo)));
+    document.querySelectorAll('#par-luz button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.luz === estado.luz)));
+  }
+
+  function entrar() {
+    estado.vista = 'dentro';
+    window.scrollTo(0, 0);
+    pintar();
+    $('titulo-dentro').focus({ preventScroll: true });
+    cargar('.maqueta-dia, .plano');
+  }
+
+  function salir() {
+    estado.vista = 'fuera';
+    estado.fijada = null;
+    elegir(null);
+    window.scrollTo(0, 0);
+    pintar();
+    $('entrar').focus({ preventScroll: true });
+  }
+
+  function ponerModo(modo) {
+    if (modo === 'plano') cargar('.plano');
+    estado.modo = modo;
+    pintar();
+  }
+
+  function ponerLuz(luz) {
+    if (luz === 'noche') cargar('.fuera-noche, .maqueta-noche');
+    estado.luz = luz;
+    pintar();
+  }
+
+  // ── Pedir visita: compone un mensaje de WhatsApp, no guarda ni envía datos a ningún servidor.
+  function hoyISO() {
+    const h = new Date();
+    return [h.getFullYear(), String(h.getMonth() + 1).padStart(2, '0'), String(h.getDate()).padStart(2, '0')].join('-');
+  }
+
+  function enlaceVisita(dia, momento, nombre) {
+    const [a, m, d] = dia.split('-').map(Number);
+    const fecha = new Date(a, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const cuando = momento === 'por la tarde' ? 'por la tarde' : 'por la mañana';
+    const firma = nombre ? ` Soy ${nombre}.` : '';
+    const texto = `Hola, me gustaría visitar la referencia ${VIVIENDA.ref} — ${VIVIENDA.titulo} (${VIVIENDA.zona}, ${VIVIENDA.precio}). Me vendría bien el ${fecha}, ${cuando}.${firma}`;
+    return `https://wa.me/${VIVIENDA.whatsapp}?text=${encodeURIComponent(texto)}`;
+  }
+
+  function montarVisita() {
+    const dialogo = $('visita');
+    const dia = $('visita-dia');
+    const abrir = () => { dia.min = hoyISO(); dialogo.showModal(); };
+    $('abrir-visita').addEventListener('click', abrir);
+    $('visita-final').addEventListener('click', abrir);
+    $('cerrar-visita').addEventListener('click', () => dialogo.close());
+    dialogo.addEventListener('click', (ev) => { if (ev.target === dialogo) dialogo.close(); });
+    $('visita-form').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const datos = new FormData(ev.currentTarget);
+      const fecha = String(datos.get('dia') || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return;
+      const nombre = String(datos.get('nombre') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      window.open(enlaceVisita(fecha, String(datos.get('momento')), nombre), '_blank', 'noopener');
+      dialogo.close();
+    });
+  }
+
+  function iniciar() {
+    montarLista();
+    montarCapa($('zonas-maqueta'), 'maqueta', (p) => p);
+    montarCapa($('zonas-plano'), 'plano', aPlano);
+    montarVisita();
+    $('vistas').textContent = `Has visto 0 de ${ESTANCIAS.length} estancias`;
+
+    // La maqueta no compite con la foto de entrada: se pide cuando la página ya ha cargado
+    // (o antes, si alguien se acerca al botón).
+    const precarga = () => cargar('.maqueta-dia');
+    if (document.readyState === 'complete') setTimeout(precarga, 300);
+    else window.addEventListener('load', () => setTimeout(precarga, 300), { once: true });
+    ['pointerenter', 'focus', 'touchstart'].forEach((ev) => $('entrar').addEventListener(ev, precarga, { once: true, passive: true }));
+    $('entrar').addEventListener('click', entrar);
+    $('salir').addEventListener('click', salir);
+    document.querySelectorAll('#par-modo button').forEach((b) => b.addEventListener('click', () => ponerModo(b.dataset.modo)));
+    document.querySelectorAll('#par-luz button').forEach((b) => {
+      b.addEventListener('click', () => ponerLuz(b.dataset.luz));
+      b.addEventListener('pointerenter', () => { if (b.dataset.luz === 'noche') cargar('.fuera-noche, .maqueta-noche'); }, { once: true });
+    });
+    $('lamina').addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') elegir(estado.fijada); });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape' || $('visita').open || estado.vista !== 'dentro') return;
+      if (estado.activa) { estado.fijada = null; elegir(null); } else salir();
+    });
+
+    // Enlace directo para enseñar un estado concreto: #dentro, #plano, #noche, #estancia=salon
+    const marcas = location.hash.slice(1).split('&').filter(Boolean);
+    if (marcas.includes('noche')) ponerLuz('noche');
+    if (marcas.includes('plano')) ponerModo('plano');
+    const pedida = marcas.map((m) => m.split('=')).find(([k]) => k === 'estancia');
+    if (marcas.includes('dentro') || marcas.includes('plano') || pedida) entrar();
+    if (pedida && ESTANCIAS.some((e) => e.id === pedida[1])) fijar(pedida[1]);
+    pintar();
+  }
+
+  iniciar();
+})();
