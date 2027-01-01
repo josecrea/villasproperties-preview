@@ -1,7 +1,7 @@
 {
   "//": "Datos de «la vivienda por dentro». Las cifras (precio, metros) NO van aquí: salen de properties-data.js. Lo genera a HTML tools/build-por-dentro.js.",
   "slug": "costa-adeje-torviscas",
-  "origen": "Plano orientativo sin escala (skill plano-2d-boceto, boceto de Jose, 15-nov-2026). Maqueta ilustrativa hecha a partir del plano y de las fotos de la ficha. Órdenes de Jose (1-ene-2027): solo se recrea el EXTERIOR y NO se inventan construcciones colindantes (muros, terrazas vecinas, tejados): no se sabe qué hay a los lados. Por eso el entorno es solo jardín y piscina por el lado de la terraza (lo que consta en la ficha: «terraza con vistas a la piscina»), con la ortofoto pública de GRAFCAN como referencia de materiales, y base lisa alrededor de la parte construida. El interior es la maqueta original pegada encima. La noche sale de oscurecer el exterior de día (no es una generación aparte).",
+  "origen": "Plano orientativo sin escala (skill plano-2d-boceto, boceto de Jose, 15-nov-2026). Maqueta ilustrativa hecha a partir del plano y de las fotos de la ficha. Órdenes de Jose (1-ene-2027): solo se recrea el EXTERIOR y NO se inventan construcciones colindantes (muros, terrazas vecinas, tejados): no se sabe qué hay a los lados. Por eso el entorno es solo jardín y piscina por el lado de la terraza (lo que consta en la ficha: «terraza con vistas a la piscina»), con la ortofoto pública de GRAFCAN como referencia de materiales, y base lisa alrededor de la parte construida. El interior es la maqueta original pegada encima. La versión de noche es una edición generada de la de día, alineada con ella, con el interior de noche original pegado encima.",
   "fuera": {
     "dia": {
       "base": "fuera-dia",

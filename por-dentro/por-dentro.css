@@ -27,7 +27,7 @@
 }
 
 html[data-luz="noche"] {
-  --fondo: #0f151d;            /* el fondo de la maqueta de noche, medido en la imagen */
+  --fondo: #0e1621;            /* la base lisa de la imagen de noche, medida en la imagen */
   --texto: #f2eee8;
   --texto-suave: #b3b9c1;
   --linea: rgba(242, 238, 232, .2);
