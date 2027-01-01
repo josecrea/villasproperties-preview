@@ -71,13 +71,15 @@
     const [, , ancho, alto] = svg.getAttribute('viewBox').split(' ').map(Number);
     const idMascara = `hueco-${clave}`;
     const defs = nodo('defs', {});
-    const mascara = nodo('mask', { id: idMascara, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: ancho, height: alto });
-    mascara.append(nodo('rect', { x: 0, y: 0, width: ancho, height: alto, fill: '#fff' }));
+    // El velo que apaga lo no elegido cubre también el entorno, que desborda la lámina.
+    const todo = { x: -ancho * 1.5, y: -alto * 1.5, width: ancho * 4, height: alto * 4 };
+    const mascara = nodo('mask', { id: idMascara, maskUnits: 'userSpaceOnUse', ...todo });
+    mascara.append(nodo('rect', { ...todo, fill: '#fff' }));
     const hueco = nodo('polygon', { points: '', fill: '#000' });
     mascara.append(hueco);
     defs.append(mascara);
     svg.append(defs);
-    svg.append(nodo('rect', { class: 'velo', x: 0, y: 0, width: ancho, height: alto, mask: `url(#${idMascara})` }));
+    svg.append(nodo('rect', { class: 'velo', ...todo, mask: `url(#${idMascara})` }));
     const contorno = nodo('polygon', { class: 'contorno', points: '' });
     svg.append(contorno);
     ESTANCIAS.forEach((e) => {
@@ -235,6 +237,64 @@
   // Suelos y muros son planos de HTML colocados en el espacio (CSS 3D). La cámara empieza baja
   // y de lado, sube girando y acaba justo en la postura de la maqueta, que aparece encima.
   let vuelo = null;
+  let sueloVuelo = null;
+
+  // Homografía: la transformación que lleva cuatro puntos de un plano a otros cuatro.
+  function homografia(origen, destino) {
+    const A = []; const b = [];
+    origen.forEach(([x, y], i) => {
+      const [u, v] = destino[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    });
+    for (let c = 0; c < 8; c += 1) { // eliminación de Gauss con pivote
+      let p = c;
+      for (let r = c + 1; r < 8; r += 1) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+      for (let r = 0; r < 8; r += 1) {
+        if (r === c) continue;
+        const f = A[r][c] / A[c][c];
+        for (let k = c; k < 8; k += 1) A[r][k] -= f * A[c][k];
+        b[r] -= f * b[c];
+      }
+    }
+    const h = b.map((v, i) => v / A[i][i]);
+    return [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]];
+  }
+  const aplicar = (h, [x, y]) => {
+    const w = h[2][0] * x + h[2][1] * y + h[2][2];
+    return [(h[0][0] * x + h[0][1] * y + h[0][2]) / w, (h[1][0] * x + h[1][1] * y + h[1][2]) / w];
+  };
+
+  // La imagen del entorno, tendida en el plano del suelo del modelo de modo que, vista desde la
+  // postura final de la cámara, caiga exactamente donde está la imagen fija de la lámina.
+  function montarSuelo(ancho, alto) {
+    const ent = DATOS.entorno;
+    if (!ent) return;
+    const c = MODELO.camara;
+    const fin = new DOMMatrix(postura(c.tx, c.ty, c.giroX, 0, 1, c));
+    const d = c.perspectiva;
+    const aLienzo = ([X, Y]) => { // punto del suelo → dónde se ve en el lienzo con la cámara final
+      const p = fin.transformPoint(new DOMPoint(X, Y, 0));
+      const f = d / (d - p.z);
+      return [ancho / 2 + (p.x - ancho / 2) * f, alto / 2 + (p.y - alto / 2) * f];
+    };
+    const enSuelo = [[-300, -500], [300, -500], [300, 500], [-300, 500]];
+    const lienzoASuelo = homografia(enSuelo.map(aLienzo), enSuelo);
+    // rectángulo de la imagen con entorno, en unidades del lienzo
+    const mc = ent.marco;
+    const L = -(mc.x / mc.w) * ancho; const T = -(mc.y / mc.h) * alto;
+    const W = ancho / mc.w; const H = alto / mc.h;
+    const esquinas = [[0, 0], [W, 0], [W, H], [0, H]];
+    const h = homografia(esquinas, esquinas.map(([x, y]) => aplicar(lienzoASuelo, [x + L, y + T])));
+    const img = crear('img', 'suelo-entorno');
+    img.alt = '';
+    img.width = Math.round(W); img.height = Math.round(H);
+    img.style.width = `${W}px`; img.style.height = `${H}px`;
+    img.style.transform = `matrix3d(${h[0][0]}, ${h[1][0]}, 0, ${h[2][0]}, ${h[0][1]}, ${h[1][1]}, 0, ${h[2][1]}, 0, 0, 1, 0, ${h[0][2]}, ${h[1][2]}, 0, ${h[2][2]})`;
+    $('mundo-suelo').append(img);
+    sueloVuelo = img;
+  }
 
   function montarModelo() {
     if (!MODELO) return;
@@ -247,7 +307,7 @@
     const [ancho, alto] = MODELO.lienzo;
     lienzo.style.width = `${ancho}px`;
     lienzo.style.height = `${alto}px`;
-    lienzo.style.perspective = `${MODELO.camara.perspectiva}px`;
+    lienzo.querySelectorAll('.capa3d').forEach((capa) => { capa.style.perspective = `${MODELO.camara.perspectiva}px`; });
 
     // Suelos: un solo plano con el polígono de cada estancia.
     const todos = MODELO.suelos.flatMap((s) => s.puntos.map(px));
@@ -277,6 +337,8 @@
       mundo.append(muro, tapa);
     });
 
+    montarSuelo(ancho, alto);
+
     // El lienzo del modelo mide lo que el de la maqueta; se encoge o crece con la lámina.
     const ajustar = () => { lienzo.style.transform = `scale(${$('lamina').clientWidth / ancho})`; };
     new ResizeObserver(ajustar).observe($('lamina'));
@@ -292,19 +354,51 @@
   function volar() {
     const c = MODELO.camara;
     const [ancho, alto] = MODELO.lienzo;
-    raiz.dataset.volando = '';
-    $('mundo').getAnimations().forEach((a) => a.cancel()); // un vuelo anterior no deja rastro
-    vuelo = $('mundo').animate([
-      { transform: postura(ancho * 0.5, alto * 0.66, 70, -38, 1.55, c), offset: 0 },
-      { transform: postura(ancho * 0.5, alto * 0.58, 50, -16, 1.18, c), offset: 0.55 },
+    const camino = [
+      { transform: postura(ancho * 0.5, alto * 0.62, 62, -34, 1.4, c), offset: 0 },
+      { transform: postura(ancho * 0.5, alto * 0.56, 46, -15, 1.15, c), offset: 0.55 },
       { transform: postura(c.tx, c.ty, c.giroX, 0, 1, c), offset: 1 },
-    ], { duration: 2400, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' });
+    ];
+    const opciones = { duration: 2600, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' };
+    if (sueloVuelo) sueloVuelo.src = estado.luz === 'noche' ? DATOS.entorno.noche : DATOS.entorno.dia;
+    raiz.dataset.volando = '';
+    const mundos = [$('mundo'), $('mundo-suelo')];
+    mundos.forEach((m) => m.getAnimations().forEach((a) => a.cancel())); // un vuelo anterior no deja rastro
+    mundos[1].animate(camino, opciones);
+    vuelo = mundos[0].animate(camino, opciones);
     vuelo.finished.then(aterrizar, () => {});
   }
 
   function aterrizar() {
+    raiz.dataset.aterrizando = '';
     delete raiz.dataset.volando;
     vuelo = null;
+    setTimeout(() => { delete raiz.dataset.aterrizando; }, 800);
+  }
+
+  // ── Encuadre: la vivienda ocupa todo el sitio que deja la pantalla ────────
+  // El panel (o, en móvil, el título y las estancias) y las barras dejan un hueco; la lámina
+  // se mete en él lo más grande que quepa. Si el hueco es apaisado, la vivienda se tumba
+  // (un cuarto de vuelta): vista desde arriba, da igual dónde quede «arriba».
+  function encuadrar() {
+    const escena = $('escena');
+    const W = escena.clientWidth; const H = escena.clientHeight;
+    if (!W || !H) return;
+    const movil = window.matchMedia('(max-width: 760px)').matches;
+    const panel = $('panel').getBoundingClientRect();
+    const hueco = movil
+      ? { izq: 10, der: 10, arriba: 158, abajo: 172 }
+      : { izq: Math.round(panel.right - escena.getBoundingClientRect().left) + 26, der: 26, arriba: 78, abajo: 92 };
+    const ancho = Math.max(140, W - hueco.izq - hueco.der);
+    const alto = Math.max(180, H - hueco.arriba - hueco.abajo);
+    const proporcion = DATOS.lienzo[0] / DATOS.lienzo[1]; // ancho / alto de la lámina, de pie
+    const tumbada = !movil && ancho > alto;
+    const lw = tumbada ? Math.min(alto, ancho * proporcion) : Math.min(ancho, alto * proporcion);
+    escena.style.setProperty('--cx', `${Math.round(hueco.izq + ancho / 2)}px`);
+    escena.style.setProperty('--cy', `${Math.round(hueco.arriba + alto / 2)}px`);
+    escena.style.setProperty('--lw', `${Math.round(lw)}px`);
+    escena.style.setProperty('--lwp', `${Math.round(Math.min(ancho, alto * proporcion))}px`);
+    escena.style.setProperty('--giro', tumbada ? '90deg' : '0deg');
   }
 
   // ── Estados de la página ──────────────────────────────────────────────────
@@ -328,7 +422,7 @@
   }
 
   function salir() {
-    if (vuelo) { vuelo.cancel(); aterrizar(); }
+    if (vuelo) { $('mundo-suelo').getAnimations().forEach((a) => a.cancel()); vuelo.cancel(); aterrizar(); }
     estado.vista = 'fuera';
     elegir(null);
     window.scrollTo(0, 0);
@@ -391,6 +485,8 @@
     montarSala();
     montarVisita();
     montarModelo();
+    encuadrar();
+    new ResizeObserver(encuadrar).observe($('escena'));
     $('vistas').textContent = `Has visto 0 de ${ESTANCIAS.length} estancias`;
 
     // La maqueta no compite con la foto de entrada: se pide cuando la página ya ha cargado

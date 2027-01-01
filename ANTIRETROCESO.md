@@ -448,5 +448,6 @@ La escribe `tools/build-por-dentro.js` desde `properties-data.js` y `tools/por-d
 | El entorno de la maqueta (jardín, caminos, piscina) es una **recreación ilustrativa**, y la página lo dice | se presentaría como real la posición de la vivienda dentro de la urbanización, que no se publica |
 | `maqueta.marco` del JSON sale de `tools/encajar-entorno.js` (maqueta sola contra maqueta con entorno) | rótulos, zonas y modelo 3D dejan de caer sobre la vivienda |
 | Las imágenes aéreas de Google Maps no se copian a la web; la referencia usada es la ortofoto pública de GRAFCAN/IGN, y solo como referencia | problema de licencia |
+| **Solo se recrea el exterior** (orden de Jose, 01-01-2027): el interior de la imagen con entorno es la maqueta original pegada encima | se publicaría un interior «reinventado» por el generador de imágenes en vez del aprobado |
 
 Comprobación: `node tools/build-por-dentro.js --check && node tools/build-fichas.js --check`.

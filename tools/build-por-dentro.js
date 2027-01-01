@@ -97,9 +97,7 @@ function pagina(p, d) {
     ['Precio', euro(p.price)],
     ['Superficie', `${p.built} m² construidos · ${p.useful} m² útiles`],
     ['Distribución', `${plural(p.beds, 'habitación', 'habitaciones')} · ${plural(p.baths, 'baño', 'baños')}`],
-    ['Planta', p.floor],
-    ['Orientación', p.orientation],
-  ].filter(([, v]) => v);
+  ]; /* el resto de la ficha técnica está en la ficha: aquí, lo justo para no tapar la vivienda */
   /* Si la maqueta trae su entorno, la imagen es más grande que el encuadre de la lámina: se
      coloca de modo que la vivienda caiga exactamente donde caía la maqueta sola. */
   const mc = d.maqueta.marco;
@@ -109,6 +107,9 @@ function pagina(p, d) {
   const srcset = (base) => `${img}/${base}-800.webp 800w, ${img}/${base}-1500.webp 1500w`;
   const datos = {
     vivienda: { ref: p.ref, titulo: p.title, zona: p.zone, precio: euro(p.price), whatsapp: WA },
+    lienzo: d.maqueta.lienzo,
+    /* La imagen con entorno también hace de suelo durante el vuelo. */
+    entorno: mc ? { marco: mc, dia: `${img}/${d.maqueta.dia}`, noche: `${img}/${d.maqueta.noche}` } : null,
     plano: { pxPorMetro: d.plano.pxPorMetro, x0: d.plano.x0, y0: d.plano.y0, yMin: d.plano.yMin },
     /* El modelo 3D del vuelo (tools/plano-a-modelo.js). Si la vivienda no lo tiene, la página
        entra con el movimiento sencillo de la lámina. */
@@ -167,21 +168,9 @@ ${csp}
   </section>
 
   <section class="dentro" id="dentro" aria-labelledby="titulo-dentro" inert>
-    <div class="indice">
-      <div class="indice-cab">
-        <button class="enlace" type="button" id="salir">← Volver a la foto</button>
-        <p class="ref">Ref. ${E(p.ref)} · ${E(p.zone)}</p>
-        <h2 id="titulo-dentro" tabindex="-1">La vivienda, estancia por estancia</h2>
-      </div>
-      <ol class="estancias" id="estancias" aria-label="Estancias"></ol>
-      <p class="vistas" id="vistas" aria-live="polite"></p>
-      <p class="todo-visto" id="todo-visto" hidden>Ya la conoces por dentro. <button class="enlace" type="button" id="visita-final">¿La vemos en persona?</button></p>
-      <p class="aviso">${mc ? 'Maqueta y entorno ilustrativos, y plano orientativo, sin escala: la distribución, las medidas y la posición dentro de la urbanización pueden variar.' : 'Maqueta ilustrativa y plano orientativo, sin escala: la distribución y las medidas pueden variar.'} Los muebles se han tomado de las fotos de la ficha.</p>
-    </div>
-
-    <div class="escena">
+    <div class="escena" id="escena">
       <div class="lamina" id="lamina">
-        <div class="vuelo" id="vuelo" aria-hidden="true"><div class="vuelo-lienzo" id="vuelo-lienzo"><div class="mundo" id="mundo"></div></div></div>
+        <div class="vuelo" id="vuelo" aria-hidden="true"><div class="vuelo-lienzo" id="vuelo-lienzo"><div class="capa3d"><div class="mundo" id="mundo-suelo"></div></div><div class="capa3d"><div class="mundo" id="mundo"></div></div></div></div>
         <img class="${claseMaqueta} maqueta-dia"${encaje} data-src="${img}/${E(d.maqueta.dia)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async"
              alt="${E(d.maqueta.alt)}">
         <img class="${claseMaqueta} maqueta-noche"${encaje} data-src="${img}/${E(d.maqueta.noche)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async" alt="">
@@ -193,25 +182,36 @@ ${csp}
       </div>
     </div>
 
-    <div class="detalle" aria-live="polite">
-      <div class="resumen" id="resumen">
-        <p class="pista">Pincha una estancia en la maqueta o en la lista para ver su foto.</p>
-        <dl class="datos">
-${resumen.map(([k, v]) => `          <div><dt>${E(k)}</dt><dd>${E(v)}</dd></div>`).join('\n')}
-        </dl>
-        <p class="a-ficha"><a class="enlace" href="${ficha}">Ver la ficha completa</a></p>
+    <aside class="panel" id="panel">
+      <div class="indice-cab">
+        <button class="enlace" type="button" id="salir">← Volver a la foto</button>
+        <p class="ref">Ref. ${E(p.ref)} · ${E(p.zone)}</p>
+        <h2 id="titulo-dentro" tabindex="-1">La vivienda, estancia por estancia</h2>
       </div>
-      <figure class="estancia" id="estancia" hidden>
-        <button class="ampliar" type="button" id="sala-ampliar" aria-label="Ver la foto a pantalla completa">
-          <img id="estancia-foto" src="${img}/${E(d.estancias[0].foto)}" width="900" height="675" loading="lazy" decoding="async" alt="${E(d.estancias[0].alt)}">
-        </button>
-        <figcaption>
-          <h3 id="estancia-nombre"></h3>
-          <p id="estancia-texto"></p>
-          <p class="fuente">Foto de la ficha publicada. Pulsa la estancia para verla a pantalla completa.</p>
-        </figcaption>
-      </figure>
-    </div>
+      <ol class="estancias" id="estancias" aria-label="Estancias"></ol>
+      <p class="vistas" id="vistas" aria-live="polite"></p>
+      <p class="todo-visto" id="todo-visto" hidden>Ya la conoces por dentro. <button class="enlace" type="button" id="visita-final">¿La vemos en persona?</button></p>
+      <div class="detalle" aria-live="polite">
+        <div class="resumen" id="resumen">
+          <p class="pista">Pulsa una estancia para verla por dentro.</p>
+          <dl class="datos">
+  ${resumen.map(([k, v]) => `          <div><dt>${E(k)}</dt><dd>${E(v)}</dd></div>`).join('\n')}
+          </dl>
+          <p class="a-ficha"><a class="enlace" href="${ficha}">Ver la ficha completa</a></p>
+        </div>
+        <figure class="estancia" id="estancia" hidden>
+          <button class="ampliar" type="button" id="sala-ampliar" aria-label="Ver la foto a pantalla completa">
+            <img id="estancia-foto" src="${img}/${E(d.estancias[0].foto)}" width="900" height="675" loading="lazy" decoding="async" alt="${E(d.estancias[0].alt)}">
+          </button>
+          <figcaption>
+            <h3 id="estancia-nombre"></h3>
+            <p id="estancia-texto"></p>
+            <p class="fuente">Foto de la ficha. Púlsala para verla a pantalla completa.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </aside>
+    <p class="aviso">${mc ? 'Maqueta y entorno ilustrativos, y plano orientativo, sin escala: la distribución, las medidas y la posición dentro de la urbanización pueden variar.' : 'Maqueta ilustrativa y plano orientativo, sin escala: la distribución y las medidas pueden variar.'} Los muebles se han tomado de las fotos de la ficha.</p>
   </section>
 </main>
 
