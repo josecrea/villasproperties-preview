@@ -1,0 +1,865 @@
+{
+  "//": "Datos de «la vivienda por dentro». Las cifras (precio, metros) NO van aquí: salen de properties-data.js. Lo genera a HTML tools/build-por-dentro.js.",
+  "slug": "las-chafiras-biltmore",
+  "origen": "Plano orientativo sin escala (skill plano-2d-boceto, boceto de Jose, 27-oct-2026). Maqueta ilustrativa hecha a partir del plano y de las fotos de la ficha (1-ene-2027), pendiente de que Jose la apruebe. Sin entorno: no se inventa nada fuera de los muros. El lavadero sale en la maqueta y en el plano, pero no es una estancia pulsable porque la ficha no tiene foto suya.",
+  "fuera": {
+    "dia": {
+      "base": "fuera-dia",
+      "ancho": 1500,
+      "alto": 1000,
+      "alt": "Terraza del ático con balaustrada de madera y vistas a la piscina y las palmeras de la comunidad"
+    },
+    "noche": {
+      "base": "fuera-noche",
+      "ancho": 1500,
+      "alto": 1000,
+      "alt": "Jardines y piscina de la comunidad desde la vivienda, con el sol bajo"
+    }
+  },
+  "maqueta": {
+    "dia": "maqueta-dia.webp",
+    "noche": "maqueta-noche.webp",
+    "ancho": 1244,
+    "alto": 2200,
+    "lienzo": [
+      622,
+      1100
+    ],
+    "alt": "Maqueta sin techo del ático, vista desde arriba: terraza, lavadero, salón con cocina en línea, tres habitaciones y dos baños"
+  },
+  "plano": {
+    "archivo": "plano.webp",
+    "ancho": 900,
+    "alto": 1178,
+    "lienzo": [
+      1683,
+      2202
+    ],
+    "pxPorMetro": 150,
+    "x0": 320,
+    "y0": 90,
+    "yMin": -1.77,
+    "alt": "Plano orientativo del ático con las estancias rotuladas"
+  },
+  "estancias": [
+    {
+      "id": "terraza",
+      "nombre": "Terraza",
+      "texto": "Terraza privada con vistas a la piscina y los jardines.",
+      "foto": "foto-terraza.webp",
+      "fotoGrande": "foto-terraza-1500.webp",
+      "alt": "Terraza con balaustrada de madera, toldo, mesa y sillas",
+      "maqueta": [
+        [
+          42,
+          41
+        ],
+        [
+          365,
+          41
+        ],
+        [
+          370,
+          151
+        ],
+        [
+          36,
+          151
+        ]
+      ],
+      "plano": [
+        [
+          0,
+          -1.77
+        ],
+        [
+          4.96,
+          -1.77
+        ],
+        [
+          4.96,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "punto": [
+        2.48,
+        -0.38
+      ]
+    },
+    {
+      "id": "salon",
+      "nombre": "Salón",
+      "texto": "Salón-comedor con salida directa a la terraza.",
+      "foto": "foto-salon.webp",
+      "fotoGrande": "foto-salon-1500.webp",
+      "alt": "Salón con dos sofás, ventilador de techo y la corredera de la terraza al fondo",
+      "maqueta": [
+        [
+          118,
+          162
+        ],
+        [
+          258,
+          162
+        ],
+        [
+          261,
+          805
+        ],
+        [
+          29,
+          805
+        ],
+        [
+          30,
+          697
+        ],
+        [
+          110,
+          697
+        ],
+        [
+          117,
+          315
+        ]
+      ],
+      "plano": [
+        [
+          1.3,
+          0
+        ],
+        [
+          3.38,
+          0
+        ],
+        [
+          3.38,
+          9.17
+        ],
+        [
+          0,
+          9.17
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1.3,
+          6
+        ]
+      ],
+      "punto": [
+        2,
+        7.25
+      ],
+      "rotulo": [
+        158,
+        745
+      ]
+    },
+    {
+      "id": "cocina",
+      "nombre": "Cocina",
+      "texto": "Cocina en línea, equipada y abierta al salón.",
+      "foto": "foto-cocina.webp",
+      "fotoGrande": "foto-cocina-1500.webp",
+      "alt": "Cocina en línea con muebles claros y encimera de madera, junto a la mesa de comedor",
+      "maqueta": [
+        [
+          33,
+          312
+        ],
+        [
+          72,
+          312
+        ],
+        [
+          110,
+          312
+        ],
+        [
+          110,
+          697
+        ],
+        [
+          30,
+          697
+        ]
+      ],
+      "plano": [
+        [
+          0,
+          2.1
+        ],
+        [
+          1.3,
+          2.1
+        ],
+        [
+          1.3,
+          6
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "punto": [
+        0.95,
+        4.05
+      ],
+      "rotulo": [
+        88,
+        418
+      ]
+    },
+    {
+      "id": "habitacion-3",
+      "nombre": "Habitación 3",
+      "texto": "La principal: cama doble, armarios empotrados y baño propio.",
+      "foto": "foto-habitacion-3.webp",
+      "fotoGrande": "foto-habitacion-3-1500.webp",
+      "alt": "Dormitorio principal con cama doble, cabecero de madera y ventana",
+      "maqueta": [
+        [
+          267,
+          162
+        ],
+        [
+          585,
+          162
+        ],
+        [
+          590,
+          435
+        ],
+        [
+          375,
+          435
+        ],
+        [
+          378,
+          614
+        ],
+        [
+          268,
+          614
+        ]
+      ],
+      "plano": [
+        [
+          3.38,
+          0
+        ],
+        [
+          8.02,
+          0
+        ],
+        [
+          8.02,
+          3.87
+        ],
+        [
+          5.17,
+          3.87
+        ],
+        [
+          5.17,
+          6.41
+        ],
+        [
+          3.38,
+          6.41
+        ]
+      ],
+      "punto": [
+        5.7,
+        2.6
+      ]
+    },
+    {
+      "id": "bano-2",
+      "nombre": "Baño 2",
+      "texto": "Baño completo con ducha, dentro de la habitación 3.",
+      "foto": "foto-bano-2.webp",
+      "fotoGrande": "foto-bano-2-1500.webp",
+      "alt": "Baño con ducha de mampara y puerta de madera",
+      "maqueta": [
+        [
+          383,
+          443
+        ],
+        [
+          589,
+          443
+        ],
+        [
+          591,
+          635
+        ],
+        [
+          386,
+          635
+        ]
+      ],
+      "plano": [
+        [
+          5.17,
+          3.87
+        ],
+        [
+          8.02,
+          3.87
+        ],
+        [
+          8.02,
+          6.85
+        ],
+        [
+          5.17,
+          6.85
+        ]
+      ],
+      "punto": [
+        6.75,
+        5.05
+      ]
+    },
+    {
+      "id": "bano-1",
+      "nombre": "Baño 1",
+      "texto": "Baño completo con bañera, junto al pasillo.",
+      "foto": "foto-bano-1.webp",
+      "fotoGrande": "foto-bano-1-1500.webp",
+      "alt": "Baño con bañera, mosaico claro y lavabo con mueble oscuro",
+      "maqueta": [
+        [
+          387,
+          644
+        ],
+        [
+          591,
+          644
+        ],
+        [
+          591,
+          804
+        ],
+        [
+          387,
+          804
+        ]
+      ],
+      "plano": [
+        [
+          5.17,
+          6.85
+        ],
+        [
+          8.02,
+          6.85
+        ],
+        [
+          8.02,
+          9.17
+        ],
+        [
+          5.17,
+          9.17
+        ]
+      ],
+      "punto": [
+        6.75,
+        8.2
+      ]
+    },
+    {
+      "id": "habitacion-1",
+      "nombre": "Habitación 1",
+      "texto": "Exterior, con armario empotrado. Se enseña sin muebles.",
+      "foto": "foto-habitacion-1.webp",
+      "fotoGrande": "foto-habitacion-1-1500.webp",
+      "alt": "Habitación vacía con armario empotrado de madera y ventana",
+      "maqueta": [
+        [
+          30,
+          815
+        ],
+        [
+          273,
+          815
+        ],
+        [
+          273,
+          1019
+        ],
+        [
+          28,
+          1019
+        ]
+      ],
+      "plano": [
+        [
+          0,
+          9.17
+        ],
+        [
+          3.65,
+          9.17
+        ],
+        [
+          3.65,
+          11.71
+        ],
+        [
+          0,
+          11.71
+        ]
+      ],
+      "punto": [
+        1.825,
+        11.1
+      ]
+    },
+    {
+      "id": "habitacion-2",
+      "nombre": "Habitación 2",
+      "texto": "Exterior, con dos camas.",
+      "foto": "foto-habitacion-2.webp",
+      "fotoGrande": "foto-habitacion-2-1500.webp",
+      "alt": "Habitación con dos camas individuales y ventana con cortinas",
+      "maqueta": [
+        [
+          283,
+          815
+        ],
+        [
+          591,
+          815
+        ],
+        [
+          594,
+          1019
+        ],
+        [
+          283,
+          1019
+        ]
+      ],
+      "plano": [
+        [
+          3.65,
+          9.17
+        ],
+        [
+          8.02,
+          9.17
+        ],
+        [
+          8.02,
+          11.71
+        ],
+        [
+          3.65,
+          11.71
+        ]
+      ],
+      "punto": [
+        5.835,
+        11.1
+      ]
+    }
+  ],
+  "modelo": {
+    "//": "Generado por tools/plano-a-modelo.js desde el plano 2D. No editar a mano: volver a generarlo. Las coordenadas están ajustadas a la maqueta: valen para el vuelo, no para medir.",
+    "pxPorMetro": 40,
+    "centro": [
+      4.01,
+      4.97
+    ],
+    "altura": 1.7,
+    "grosor": 0.16,
+    "muros": [
+      [
+        0.06,
+        -1.715,
+        4.9,
+        -1.715,
+        1
+      ],
+      [
+        4.9,
+        -1.715,
+        4.9,
+        -0.034,
+        1
+      ],
+      [
+        0.06,
+        -0.034,
+        1.656,
+        -0.034,
+        0
+      ],
+      [
+        3.152,
+        -0.034,
+        8.075,
+        -0.034,
+        0
+      ],
+      [
+        8.075,
+        -0.034,
+        8.075,
+        11.832,
+        1
+      ],
+      [
+        0.06,
+        11.832,
+        8.075,
+        11.832,
+        1
+      ],
+      [
+        0.06,
+        -1.715,
+        0.06,
+        7.808,
+        1
+      ],
+      [
+        0.06,
+        8.71,
+        0.06,
+        11.832,
+        1
+      ],
+      [
+        3.431,
+        -0.034,
+        3.431,
+        5.538,
+        0
+      ],
+      [
+        3.431,
+        6.302,
+        3.431,
+        7.307,
+        0
+      ],
+      [
+        3.431,
+        8.109,
+        3.431,
+        9.081,
+        0
+      ],
+      [
+        0.06,
+        9.081,
+        2.453,
+        9.081,
+        0
+      ],
+      [
+        3.251,
+        9.081,
+        3.946,
+        9.081,
+        0
+      ],
+      [
+        4.741,
+        9.081,
+        8.075,
+        9.081,
+        0
+      ],
+      [
+        1.356,
+        -0.034,
+        1.356,
+        2.146,
+        0
+      ],
+      [
+        0.06,
+        2.146,
+        0.718,
+        2.146,
+        0
+      ],
+      [
+        1.316,
+        2.146,
+        1.356,
+        2.146,
+        0
+      ],
+      [
+        5.094,
+        3.983,
+        8.075,
+        3.983,
+        0
+      ],
+      [
+        5.094,
+        3.983,
+        5.094,
+        4.298,
+        0
+      ],
+      [
+        5.094,
+        5.061,
+        5.094,
+        8.159,
+        0
+      ],
+      [
+        5.094,
+        8.911,
+        5.094,
+        9.081,
+        0
+      ],
+      [
+        3.431,
+        6.406,
+        5.094,
+        6.406,
+        0
+      ],
+      [
+        5.094,
+        6.755,
+        8.075,
+        6.755,
+        0
+      ],
+      [
+        3.598,
+        9.081,
+        3.598,
+        11.832,
+        0
+      ]
+    ],
+    "suelos": [
+      {
+        "tipo": "exterior",
+        "puntos": [
+          [
+            0.06,
+            -1.715
+          ],
+          [
+            4.9,
+            -1.715
+          ],
+          [
+            4.9,
+            -0.034
+          ],
+          [
+            0.06,
+            -0.034
+          ]
+        ]
+      },
+      {
+        "tipo": "dia",
+        "puntos": [
+          [
+            0.06,
+            -0.034
+          ],
+          [
+            3.431,
+            -0.034
+          ],
+          [
+            3.431,
+            9.081
+          ],
+          [
+            0.06,
+            9.081
+          ]
+        ]
+      },
+      {
+        "tipo": "humedo",
+        "puntos": [
+          [
+            0.06,
+            -0.034
+          ],
+          [
+            1.356,
+            -0.034
+          ],
+          [
+            1.356,
+            2.146
+          ],
+          [
+            0.06,
+            2.146
+          ]
+        ]
+      },
+      {
+        "tipo": "noche",
+        "puntos": [
+          [
+            3.431,
+            -0.034
+          ],
+          [
+            8.075,
+            -0.034
+          ],
+          [
+            8.075,
+            3.983
+          ],
+          [
+            5.094,
+            3.983
+          ],
+          [
+            5.094,
+            6.406
+          ],
+          [
+            3.431,
+            6.406
+          ]
+        ]
+      },
+      {
+        "tipo": "humedo",
+        "puntos": [
+          [
+            5.094,
+            3.983
+          ],
+          [
+            8.075,
+            3.983
+          ],
+          [
+            8.075,
+            6.755
+          ],
+          [
+            5.094,
+            6.755
+          ]
+        ]
+      },
+      {
+        "tipo": "humedo",
+        "puntos": [
+          [
+            5.094,
+            6.755
+          ],
+          [
+            8.075,
+            6.755
+          ],
+          [
+            8.075,
+            9.081
+          ],
+          [
+            5.094,
+            9.081
+          ]
+        ]
+      },
+      {
+        "tipo": "paso",
+        "puntos": [
+          [
+            3.431,
+            6.406
+          ],
+          [
+            5.094,
+            6.406
+          ],
+          [
+            5.094,
+            9.081
+          ],
+          [
+            3.431,
+            9.081
+          ]
+        ]
+      },
+      {
+        "tipo": "noche",
+        "puntos": [
+          [
+            0.06,
+            9.081
+          ],
+          [
+            3.598,
+            9.081
+          ],
+          [
+            3.598,
+            11.832
+          ],
+          [
+            0.06,
+            11.832
+          ]
+        ]
+      },
+      {
+        "tipo": "noche",
+        "puntos": [
+          [
+            3.598,
+            9.081
+          ],
+          [
+            8.075,
+            9.081
+          ],
+          [
+            8.075,
+            11.832
+          ],
+          [
+            3.598,
+            11.832
+          ]
+        ]
+      }
+    ],
+    "camara": {
+      "tx": 307.288,
+      "ty": 510.34,
+      "escala": 1.73,
+      "estirarY": 1.067,
+      "giroX": 12.029,
+      "perspectiva": 4068
+    }
+  }
+}
