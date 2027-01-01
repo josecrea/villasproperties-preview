@@ -1,6 +1,6 @@
 // La vivienda por dentro — villasproperties.es
 // Foto → maqueta amueblada → estancias (rótulo sobre la maqueta, foto a pantalla completa)
-// → plano → mapa de la isla → día/noche → pedir visita.
+// → plano → día/noche → pedir visita. Debajo de todo, el pie con el mapa de la zona.
 // Sin dependencias. Los datos llegan en <script type="application/json" id="por-dentro-datos">,
 // que escribe tools/build-por-dentro.js desde properties-data.js y tools/por-dentro/<slug>.json.
 (() => {
@@ -397,7 +397,7 @@
     const movil = window.matchMedia('(max-width: 760px)').matches;
     const panel = $('panel').getBoundingClientRect();
     const hueco = movil
-      ? { izq: estado.modo === 'mapa' ? 18 : 10, der: estado.modo === 'mapa' ? 18 : 10, arriba: 158, abajo: estado.modo === 'mapa' ? 84 : 172 }
+      ? { izq: 10, der: 10, arriba: 158, abajo: 172 }
       : { izq: Math.round(panel.right - escena.getBoundingClientRect().left) + 26, der: 26, arriba: 70, abajo: 84 };
     const ancho = Math.max(140, W - hueco.izq - hueco.der);
     const alto = Math.max(180, H - hueco.arriba - hueco.abajo);
@@ -405,13 +405,6 @@
     escena.style.setProperty('--cx', `${Math.round(hueco.izq + ancho / 2)}px`);
     escena.style.setProperty('--cy', `${Math.round(hueco.arriba + alto / 2)}px`);
     escena.style.setProperty('--lw', `${Math.round(Math.min(ancho, alto * proporcion))}px`);
-    const mapa = $('mapa-tenerife');
-    if (!mapa) return;
-    const [, , mw, mh] = mapa.querySelector('svg').getAttribute('viewBox').split(' ').map(Number);
-    const anchoMapa = Math.round(Math.min(ancho, (alto - 64) * mw / mh)); // 64: el pie del mapa
-    escena.style.setProperty('--mw', `${anchoMapa}px`);
-    // La letra va en unidades del dibujo: crece lo justo para no bajar de 12 px en pantallas pequeñas.
-    escena.style.setProperty('--mt', `${Math.max(3.3, 1200 / anchoMapa).toFixed(2)}px`);
   }
 
   // ── Estados de la página ──────────────────────────────────────────────────
@@ -427,7 +420,7 @@
 
   function entrar(conVuelo) {
     estado.vista = 'dentro';
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (conVuelo === true && MODELO && !movimientoReducido) volar();
     pintar();
     $('titulo-dentro').focus({ preventScroll: true });
@@ -438,7 +431,7 @@
     if (vuelo) { $('mundo-suelo').getAnimations().forEach((a) => a.cancel()); vuelo.cancel(); aterrizar(); }
     estado.vista = 'fuera';
     elegir(null);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     pintar();
     $('entrar').focus({ preventScroll: true });
   }
@@ -447,7 +440,6 @@
     if (modo === 'plano') cargar('.plano');
     estado.modo = modo;
     pintar();
-    encuadrar(); // en móvil, el mapa usa el sitio de la lista de estancias
   }
 
   function ponerLuz(luz) {
@@ -491,6 +483,20 @@
     });
   }
 
+  // El pie pasa por debajo de las piezas fijas: la barra se aparta y el logotipo de arriba deja paso al del pie.
+  function montarPie() {
+    const pie = $('donde');
+    const mirar = () => {
+      const y = pie.getBoundingClientRect().top;
+      raiz.toggleAttribute('data-pie', y < window.innerHeight - 90);
+      raiz.toggleAttribute('data-pie-arriba', y < 76);
+      raiz.toggleAttribute('data-bajando', window.scrollY > 24);
+    };
+    window.addEventListener('scroll', mirar, { passive: true });
+    window.addEventListener('resize', mirar);
+    mirar();
+  }
+
   function iniciar() {
     montarLista();
     const maqueta = montarCapa($('zonas-maqueta'), 'maqueta', (p) => p);
@@ -500,6 +506,7 @@
     montarSala();
     montarVisita();
     montarModelo();
+    montarPie();
     encuadrar();
     new ResizeObserver(encuadrar).observe($('escena'));
     $('vistas').textContent = `Has visto 0 de ${ESTANCIAS.length} estancias`;
@@ -525,13 +532,12 @@
       if (estado.activa) elegir(null); else salir();
     });
 
-    // Enlace directo a un estado: #dentro, #plano, #mapa, #noche, #estancia=salon, #sala=salon (sin vuelo)
+    // Enlace directo a un estado: #dentro, #plano, #noche, #estancia=salon, #sala=salon (sin vuelo)
     const claves = location.hash.slice(1).split('&').filter(Boolean);
     const valor = (k) => (claves.map((c) => c.split('=')).find(([clave]) => clave === k) || [])[1];
     if (claves.includes('noche')) ponerLuz('noche');
     if (claves.includes('plano')) ponerModo('plano');
-    if (claves.includes('mapa') && $('mapa-tenerife')) ponerModo('mapa');
-    if (claves.includes('dentro') || claves.includes('plano') || claves.includes('mapa') || valor('estancia') || valor('sala')) entrar();
+    if (claves.includes('dentro') || claves.includes('plano') || valor('estancia') || valor('sala')) entrar();
     if (porId(valor('estancia'))) elegir(valor('estancia'));
     if (porId(valor('sala'))) abrirSala(valor('sala'));
     pintar();
