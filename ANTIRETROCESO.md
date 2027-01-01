@@ -443,4 +443,7 @@ La escribe `tools/build-por-dentro.js` desde `properties-data.js` y `tools/por-d
 | `data-por-dentro` en el `<main>` de la ficha, leído por `property.js` antes de pintar | el botón desaparece en cuanto carga el JavaScript |
 | Orden: `build-por-dentro` → `build-fichas` → `sellar.sh` | la ficha enlaza a una página que no existe, o el navegador sirve el `property.js` viejo |
 
+| El modelo 3D del vuelo (`modelo` en el JSON) lo escribe `tools/plano-a-modelo.js` desde el plano 2D; no se edita a mano | el modelo deja de aterrizar sobre la maqueta (sus coordenadas están ajustadas a ella, no son metros reales) |
+| Si se cambia la maqueta o las zonas «maqueta» de las estancias, se vuelve a ejecutar `plano-a-modelo.js` | el modelo y la maqueta no coinciden al final del vuelo (el script avisa si el desvío pasa de 12 px) |
+
 Comprobación: `node tools/build-por-dentro.js --check && node tools/build-fichas.js --check`.

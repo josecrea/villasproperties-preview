@@ -142,8 +142,8 @@ html[data-luz="noche"] .fuera-noche { opacity: 1; }
 /* Durante el vuelo no se pisan los dos textos: el de la foto se va primero y los paneles llegan después. */
 .fuera-texto { transition: opacity .3s ease; }
 html[data-vista="dentro"] .fuera-texto { opacity: 0; }
-.indice, .detalle { transition: opacity .6s ease calc(var(--dur) * .55); }
-html[data-vista="fuera"] .indice, html[data-vista="fuera"] .detalle { opacity: 0; transition: opacity .2s ease; }
+.indice > *, .detalle { transition: opacity .6s ease calc(var(--dur) * .55); }
+html[data-vista="fuera"] .indice > *, html[data-vista="fuera"] .detalle { opacity: 0; transition: opacity .2s ease; }
 
 html[data-vista="dentro"] .fuera {
   transform: scale(1.5) translateY(7%); opacity: 0; visibility: hidden; pointer-events: none;
@@ -209,6 +209,7 @@ html[data-vista="fuera"] .lamina { transform: translateY(26%) rotateX(62deg) rot
 }
 .maqueta-noche { opacity: 0; }
 html[data-luz="noche"] .maqueta-noche { opacity: 1; }
+html[data-luz="noche"] .maqueta-dia { opacity: 0; } /* si no, al aparecer tras el vuelo asoma su fondo claro */
 .plano { opacity: 0; transform: scale(1.05); mix-blend-mode: multiply; }
 html[data-luz="noche"] .plano { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
 html[data-modo="plano"] .plano { opacity: 1; transform: none; }
@@ -225,6 +226,40 @@ html[data-modo="plano"] .zonas.con-seleccion .velo { opacity: .5; }
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
 .zonas.con-seleccion .contorno { opacity: 1; }
+/* El vuelo: modelo 3D de la vivienda (suelos y muros levantados desde el plano). Solo se ve
+   mientras la cámara baja hasta la postura de la maqueta; después la maqueta lo sustituye. */
+.vuelo {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s linear .6s;
+  --suelo: #d5a877; --suelo-fuera: #c79a69; --suelo-humedo: #dccdb9;
+  --muro-a: #f3ece2; --muro-b: #dcd1c3; --muro-pie: #b9ab99; --tapa: #5e6468;
+}
+html[data-luz="noche"] .vuelo {
+  --suelo: #7a5231; --suelo-fuera: #68462b; --suelo-humedo: #6f5a45;
+  --muro-a: #4a4740; --muro-b: #383631; --muro-pie: #2a2926; --tapa: #1b2430;
+}
+html[data-volando] .vuelo { opacity: 1; visibility: visible; transition: opacity .5s ease; }
+.vuelo-lienzo { position: absolute; left: 0; top: 0; transform-origin: 0 0; perspective-origin: 50% 50%; }
+.mundo { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; transform-style: preserve-3d; }
+.mundo > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.suelo { overflow: visible; }
+.suelo polygon { fill: var(--suelo); stroke: var(--suelo); stroke-width: 1; }
+.suelo .suelo-exterior { fill: var(--suelo-fuera); stroke: var(--suelo-fuera); }
+.suelo .suelo-humedo { fill: var(--suelo-humedo); stroke: var(--suelo-humedo); }
+.muro { background: linear-gradient(to bottom, var(--muro-pie), var(--muro-a) 38%); }
+.muro-v { background: linear-gradient(to bottom, var(--muro-pie), var(--muro-b) 38%); }
+.tapa { background: var(--tapa); }
+/* Mientras vuela, la maqueta y lo que lleva encima esperan ocultos. */
+html[data-volando][data-vista] .lamina .capa,
+html[data-volando][data-vista] .lamina .zonas,
+html[data-volando][data-vista] .lamina .rotulos { opacity: 0; transition: none; }
+/* Con modelo, la lámina no necesita inclinarse: el movimiento lo hace la cámara. */
+html.con-modelo[data-vista="fuera"] .lamina { transform: none; }
+html.con-modelo[data-vista="dentro"] .indice > *, html.con-modelo[data-vista="dentro"] .detalle { transition-delay: 2s; }
+@media (prefers-reduced-motion: reduce) {
+  html.con-modelo[data-vista="dentro"] .indice > *, html.con-modelo[data-vista="dentro"] .detalle { transition-delay: 0s; }
+}
+
 /* Rótulos: el nombre de cada estancia sobre la maqueta. El punto se rellena cuando ya se ha visto. */
 .rotulos { position: absolute; inset: 0; pointer-events: none; transition: opacity .4s ease, visibility 0s linear 0s; }
 html[data-modo="plano"] .rotulos { opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s; }

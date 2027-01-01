@@ -15,6 +15,7 @@
   const VIVIENDA = DATOS.vivienda;
   const PLANO = DATOS.plano;
   const ESTANCIAS = DATOS.estancias;
+  const MODELO = DATOS.modelo; // muros y suelos en 3D para el vuelo de entrada; puede no venir
 
   // Plano: metros del plano orientativo → píxeles de la imagen del plano.
   const aPlano = ([x, y]) => [PLANO.x0 + x * PLANO.pxPorMetro, PLANO.y0 + (y - PLANO.yMin) * PLANO.pxPorMetro];
@@ -230,6 +231,82 @@
     if (!sala.open) sala.showModal();
   }
 
+  // ── El vuelo: un modelo 3D de la vivienda, levantado desde el plano ───────
+  // Suelos y muros son planos de HTML colocados en el espacio (CSS 3D). La cámara empieza baja
+  // y de lado, sube girando y acaba justo en la postura de la maqueta, que aparece encima.
+  let vuelo = null;
+
+  function montarModelo() {
+    if (!MODELO) return;
+    raiz.classList.add('con-modelo');
+    const m = MODELO.pxPorMetro;
+    const [cx, cy] = MODELO.centro;
+    const px = ([x, y]) => [(x - cx) * m, (y - cy) * m];
+    const mundo = $('mundo');
+    const lienzo = $('vuelo-lienzo');
+    const [ancho, alto] = MODELO.lienzo;
+    lienzo.style.width = `${ancho}px`;
+    lienzo.style.height = `${alto}px`;
+    lienzo.style.perspective = `${MODELO.camara.perspectiva}px`;
+
+    // Suelos: un solo plano con el polígono de cada estancia.
+    const todos = MODELO.suelos.flatMap((s) => s.puntos.map(px));
+    const x0 = Math.min(...todos.map((p) => p[0])); const y0 = Math.min(...todos.map((p) => p[1]));
+    const w = Math.max(...todos.map((p) => p[0])) - x0; const h = Math.max(...todos.map((p) => p[1])) - y0;
+    const suelo = nodo('svg', { class: 'suelo', viewBox: `${x0} ${y0} ${w} ${h}`, width: w, height: h });
+    suelo.style.left = `${x0}px`;
+    suelo.style.top = `${y0}px`;
+    MODELO.suelos.forEach((s) => suelo.append(nodo('polygon', { class: `suelo-${s.tipo}`, points: cadena(s.puntos.map(px)) })));
+    mundo.append(suelo);
+
+    // Muros: cada tramo es un plano de pie, con su tapa arriba.
+    const H = MODELO.altura * m;
+    const g = MODELO.grosor * m;
+    MODELO.muros.forEach(([xa, ya, xb, yb]) => {
+      const [x1, y1] = px([xa, ya]); const [x2, y2] = px([xb, yb]);
+      const largo = Math.hypot(x2 - x1, y2 - y1);
+      const giro = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      const muro = crear('div', `muro ${Math.abs(y2 - y1) < 0.01 ? 'muro-h' : 'muro-v'}`);
+      muro.style.width = `${largo.toFixed(1)}px`;
+      muro.style.height = `${H}px`;
+      muro.style.transform = `translate3d(${x1.toFixed(1)}px, ${y1.toFixed(1)}px, 0) rotateZ(${giro}deg) rotateX(90deg)`;
+      const tapa = crear('div', 'tapa');
+      tapa.style.width = `${(largo + g).toFixed(1)}px`;
+      tapa.style.height = `${g}px`;
+      tapa.style.transform = `translate3d(${x1.toFixed(1)}px, ${y1.toFixed(1)}px, ${H}px) rotateZ(${giro}deg) translate(${-g / 2}px, ${-g / 2}px)`;
+      mundo.append(muro, tapa);
+    });
+
+    // El lienzo del modelo mide lo que el de la maqueta; se encoge o crece con la lámina.
+    const ajustar = () => { lienzo.style.transform = `scale(${$('lamina').clientWidth / ancho})`; };
+    new ResizeObserver(ajustar).observe($('lamina'));
+    ajustar();
+  }
+
+  // Las zonas de la maqueta con las que se ajustó la cámara están trazadas a la altura de la
+  // coronación de los muros, no del suelo: por eso el modelo se baja una altura de muro, para
+  // que sean sus tapas las que aterricen sobre los muros de la maqueta.
+  const postura = (tx, ty, giroX, giroZ, e, c) => `translate3d(${tx}px, ${ty}px, 0) rotateX(${giroX}deg) rotateZ(${giroZ}deg) `
+    + `scale3d(${e * c.escala}, ${e * c.escala * c.estirarY}, ${e * c.escala}) translateZ(${-MODELO.altura * MODELO.pxPorMetro}px)`;
+
+  function volar() {
+    const c = MODELO.camara;
+    const [ancho, alto] = MODELO.lienzo;
+    raiz.dataset.volando = '';
+    $('mundo').getAnimations().forEach((a) => a.cancel()); // un vuelo anterior no deja rastro
+    vuelo = $('mundo').animate([
+      { transform: postura(ancho * 0.5, alto * 0.66, 70, -38, 1.55, c), offset: 0 },
+      { transform: postura(ancho * 0.5, alto * 0.58, 50, -16, 1.18, c), offset: 0.55 },
+      { transform: postura(c.tx, c.ty, c.giroX, 0, 1, c), offset: 1 },
+    ], { duration: 2400, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' });
+    vuelo.finished.then(aterrizar, () => {});
+  }
+
+  function aterrizar() {
+    delete raiz.dataset.volando;
+    vuelo = null;
+  }
+
   // ── Estados de la página ──────────────────────────────────────────────────
   function pintar() {
     raiz.dataset.vista = estado.vista;
@@ -241,15 +318,17 @@
     document.querySelectorAll('#par-luz button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.luz === estado.luz)));
   }
 
-  function entrar() {
+  function entrar(conVuelo) {
     estado.vista = 'dentro';
     window.scrollTo(0, 0);
+    if (conVuelo === true && MODELO && !movimientoReducido) volar();
     pintar();
     $('titulo-dentro').focus({ preventScroll: true });
     cargar('.maqueta-dia, .plano, .sala-mini');
   }
 
   function salir() {
+    if (vuelo) { vuelo.cancel(); aterrizar(); }
     estado.vista = 'fuera';
     elegir(null);
     window.scrollTo(0, 0);
@@ -311,6 +390,7 @@
     montarPuntos($('zonas-plano'), plano.ancho);
     montarSala();
     montarVisita();
+    montarModelo();
     $('vistas').textContent = `Has visto 0 de ${ESTANCIAS.length} estancias`;
 
     // La maqueta no compite con la foto de entrada: se pide cuando la página ya ha cargado
@@ -320,7 +400,7 @@
     else window.addEventListener('load', () => setTimeout(precarga, 300), { once: true });
     ['pointerenter', 'focus', 'touchstart'].forEach((ev) => $('entrar').addEventListener(ev, precarga, { once: true, passive: true }));
 
-    $('entrar').addEventListener('click', entrar);
+    $('entrar').addEventListener('click', () => entrar(true));
     $('salir').addEventListener('click', salir);
     document.querySelectorAll('#par-modo button').forEach((b) => b.addEventListener('click', () => ponerModo(b.dataset.modo)));
     document.querySelectorAll('#par-luz button').forEach((b) => {
@@ -334,7 +414,7 @@
       if (estado.activa) elegir(null); else salir();
     });
 
-    // Enlace directo a un estado: #dentro, #plano, #noche, #estancia=salon, #sala=salon
+    // Enlace directo a un estado: #dentro, #plano, #noche, #estancia=salon, #sala=salon (sin vuelo)
     const claves = location.hash.slice(1).split('&').filter(Boolean);
     const valor = (k) => (claves.map((c) => c.split('=')).find(([clave]) => clave === k) || [])[1];
     if (claves.includes('noche')) ponerLuz('noche');

@@ -15,6 +15,8 @@
  *   · precio, metros, título, zona, referencia → properties-data.js (FUENTE ÚNICA)
  *   · estancias, zonas, fotos, textos          → tools/por-dentro/<slug>.json
  *   · imágenes                                 → assets/por-dentro/<slug>/
+ *   · modelo 3D del vuelo de entrada (opcional) → sección «modelo» de ese mismo JSON, que
+ *     escribe tools/plano-a-modelo.js a partir del plano 2D de la vivienda
  * En el JSON no va ninguna cifra de la vivienda: el plano es orientativo y sin escala,
  * y por eso tampoco se enseñan metros por estancia.
  *
@@ -102,6 +104,9 @@ function pagina(p, d) {
   const datos = {
     vivienda: { ref: p.ref, titulo: p.title, zona: p.zone, precio: euro(p.price), whatsapp: WA },
     plano: { pxPorMetro: d.plano.pxPorMetro, x0: d.plano.x0, y0: d.plano.y0, yMin: d.plano.yMin },
+    /* El modelo 3D del vuelo (tools/plano-a-modelo.js). Si la vivienda no lo tiene, la página
+       entra con el movimiento sencillo de la lámina. */
+    modelo: d.modelo ? { ...d.modelo, '//': undefined, lienzo: d.maqueta.lienzo } : null,
     estancias: d.estancias.map((e) => ({ id: e.id, nombre: e.nombre, texto: e.texto, foto: `${img}/${e.foto}`, fotoGrande: `${img}/${e.fotoGrande}`, alt: e.alt, maqueta: e.maqueta, plano: e.plano })),
   };
   /* «</» no puede aparecer dentro de un <script>: se escapa al volcar el JSON. */
@@ -170,6 +175,7 @@ ${csp}
 
     <div class="escena">
       <div class="lamina" id="lamina">
+        <div class="vuelo" id="vuelo" aria-hidden="true"><div class="vuelo-lienzo" id="vuelo-lienzo"><div class="mundo" id="mundo"></div></div></div>
         <img class="capa maqueta maqueta-dia" data-src="${img}/${E(d.maqueta.dia)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async"
              alt="${E(d.maqueta.alt)}">
         <img class="capa maqueta maqueta-noche" data-src="${img}/${E(d.maqueta.noche)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async" alt="">
