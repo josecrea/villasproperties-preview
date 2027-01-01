@@ -10,6 +10,8 @@ Página de una sola pantalla por vivienda: `por-dentro/<slug>.html`. Se llega de
    lleva su nombre; al pulsarla se abre su foto a pantalla completa.
 4. **Maqueta / Plano** y **Día / Noche.**
 5. **Pedir visita:** día y mañana o tarde → WhatsApp con el mensaje escrito. No guarda datos.
+6. **El pie:** debajo de todo, el logotipo y dónde está: la isla y el sur ampliado con la zona marcada. Sale solo
+   de `coords` (`properties-data.js`), que es la zona y no el portal. Jose lo quiere ahí, no como otra vista.
 
 ## Reglas que puso Jose (1-ene-2027). No se discuten
 

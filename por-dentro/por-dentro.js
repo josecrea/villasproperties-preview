@@ -1,6 +1,6 @@
 // La vivienda por dentro — villasproperties.es
 // Foto → maqueta amueblada → estancias (rótulo sobre la maqueta, foto a pantalla completa)
-// → plano → día/noche → pedir visita.
+// → plano → día/noche → pedir visita. Debajo de todo, el pie con el mapa de la zona.
 // Sin dependencias. Los datos llegan en <script type="application/json" id="por-dentro-datos">,
 // que escribe tools/build-por-dentro.js desde properties-data.js y tools/por-dentro/<slug>.json.
 (() => {
@@ -420,7 +420,7 @@
 
   function entrar(conVuelo) {
     estado.vista = 'dentro';
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (conVuelo === true && MODELO && !movimientoReducido) volar();
     pintar();
     $('titulo-dentro').focus({ preventScroll: true });
@@ -431,7 +431,7 @@
     if (vuelo) { $('mundo-suelo').getAnimations().forEach((a) => a.cancel()); vuelo.cancel(); aterrizar(); }
     estado.vista = 'fuera';
     elegir(null);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     pintar();
     $('entrar').focus({ preventScroll: true });
   }
@@ -483,6 +483,20 @@
     });
   }
 
+  // El pie pasa por debajo de las piezas fijas: la barra se aparta y el logotipo de arriba deja paso al del pie.
+  function montarPie() {
+    const pie = $('donde');
+    const mirar = () => {
+      const y = pie.getBoundingClientRect().top;
+      raiz.toggleAttribute('data-pie', y < window.innerHeight - 90);
+      raiz.toggleAttribute('data-pie-arriba', y < 76);
+      raiz.toggleAttribute('data-bajando', window.scrollY > 24);
+    };
+    window.addEventListener('scroll', mirar, { passive: true });
+    window.addEventListener('resize', mirar);
+    mirar();
+  }
+
   function iniciar() {
     montarLista();
     const maqueta = montarCapa($('zonas-maqueta'), 'maqueta', (p) => p);
@@ -492,6 +506,7 @@
     montarSala();
     montarVisita();
     montarModelo();
+    montarPie();
     encuadrar();
     new ResizeObserver(encuadrar).observe($('escena'));
     $('vistas').textContent = `Has visto 0 de ${ESTANCIAS.length} estancias`;
