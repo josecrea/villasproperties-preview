@@ -31,6 +31,7 @@ Página de una sola pantalla por vivienda: `por-dentro/<slug>.html`. Se llega de
 | `tools/build-por-dentro.js` | Genera `por-dentro/<slug>.html`. Tiene `--check`. |
 | `tools/plano-a-modelo.js` | Del plano 2D saca muros y suelos, ajusta la cámara a la maqueta y escribe `modelo` en el JSON. |
 | `tools/encajar-entorno.js` | Mide dónde quedó la vivienda dentro de la imagen con entorno (`maqueta.marco`). |
+| `tools/recortar-maqueta.js` | Sin entorno: deja transparente lo de fuera de la vivienda. |
 | `por-dentro/por-dentro.css`, `por-dentro/por-dentro.js` | Estilos y motor, comunes a todas las viviendas. Sin dependencias. |
 | `tools/build-fichas.js`, `property.js` | Pintan el botón en la ficha si existe `tools/por-dentro/<slug>.json`. |
 
@@ -50,7 +51,8 @@ mano y manda la foto). Sin boceto no hay página: la distribución no se deduce 
    pegada en posición conocida, más la ortofoto recortada como segunda referencia. En el prompt,
    qué va y **qué no puede dibujar** («NO walls, NO neighbouring terraces, NO buildings, NO
    roofs…»). Después la noche, como edición de esa imagen. Si no se sabe qué hay fuera, no se
-   hace entorno: la página funciona igual con la maqueta sobre base lisa.
+   hace entorno: la página funciona igual con la maqueta sobre base lisa. En ese caso, recortar la
+   de día y la de noche con `tools/recortar-maqueta.js`, guardarlas con transparencia y no poner `marco`.
 5. **Encaje e interior original.**
    `node tools/encajar-entorno.js <maqueta-fondo-claro.png> <con-entorno.png> x y w h` da el
    `marco`. Con ese marco se pega la maqueta original encima de la imagen con entorno (silueta
@@ -61,7 +63,8 @@ mano y manda la foto). Sin boceto no hay página: la distribución no se deduce 
 7. **JSON de la vivienda.** Copiar el de Torviscas y cambiar: estancias (nombre, texto sin
    metros, fotos, texto alternativo), zona de cada estancia sobre la maqueta (a ojo, sobre un
    lienzo de 622 × 1100) y sobre el plano (en metros, salen del `plano-2d.json`), recorte del
-   plano y `marco` si hay entorno.
+   plano y `marco` si hay entorno. Los nombres, los mismos que en el plano. Si un rótulo tapa a otro,
+   `rotulo: [x, y]` (lienzo de la maqueta); si un punto tapa un nombre del plano, `punto: [x, y]` (metros).
 8. **Modelo 3D del vuelo.**
    `node tools/plano-a-modelo.js tools/por-dentro/<slug>.plano-2d.json <slug>`. Avisa si el
    ajuste con la maqueta pasa de 12 px.
@@ -96,5 +99,5 @@ mano y manda la foto). Sin boceto no hay página: la distribución no se deduce 
 | Vivienda | Estado |
 |---|---|
 | `costa-adeje-torviscas` | Hecha, con entorno (jardín y piscina por el lado de la terraza). |
-| `las-chafiras-biltmore` | Tiene plano 2D y boceto. Falta la maqueta, que tiene que aprobar Jose. |
+| `las-chafiras-biltmore` | Hecha, sin entorno. La maqueta la tiene que aprobar Jose antes de fusionar. Contorno del recorte: `[[41,51],[547,51],[552,218],[864,218],[884,1496],[863,1549],[28,1549],[21,1496],[24,1060],[36,600]]`. El lavadero no es pulsable: no hay foto. |
 | `cabo-blanco-arona`, `los-abrigos-granadilla`, `casco-adeje-la-paz`, `el-fraile-2hab`, `el-fraile-loft` | Sin boceto ni plano. No se pueden hacer hasta que Jose dibuje la distribución. |

@@ -95,7 +95,7 @@
   // El plano ya lleva los nombres escritos: ahí basta un punto por estancia.
   function montarPuntos(svg, ancho) {
     ESTANCIAS.forEach((e) => {
-      const [cx, cy] = centro(e.plano.map(aPlano));
+      const [cx, cy] = e.punto ? aPlano(e.punto) : centro(e.plano.map(aPlano));
       const punto = nodo('circle', { class: 'punto', cx: Math.round(cx), cy: Math.round(cy), r: (ancho * 0.022).toFixed(1) });
       svg.append(punto);
       puntos.set(e.id, punto);
@@ -107,7 +107,7 @@
   function montarRotulos(ancho, alto) {
     const capa = $('rotulos');
     ESTANCIAS.forEach((e) => {
-      const [cx, cy] = centro(e.maqueta);
+      const [cx, cy] = e.rotulo || centro(e.maqueta);
       const b = crear('button', 'rotulo', e.nombre);
       b.type = 'button';
       b.tabIndex = -1;

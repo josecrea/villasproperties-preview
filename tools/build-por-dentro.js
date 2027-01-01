@@ -114,7 +114,9 @@ function pagina(p, d) {
     /* El modelo 3D del vuelo (tools/plano-a-modelo.js). Si la vivienda no lo tiene, la página
        entra con el movimiento sencillo de la lámina. */
     modelo: d.modelo ? { ...d.modelo, '//': undefined, lienzo: d.maqueta.lienzo } : null,
-    estancias: d.estancias.map((e) => ({ id: e.id, nombre: e.nombre, texto: e.texto, foto: `${img}/${e.foto}`, fotoGrande: `${img}/${e.fotoGrande}`, alt: e.alt, maqueta: e.maqueta, plano: e.plano })),
+    estancias: d.estancias.map((e) => ({ id: e.id, nombre: e.nombre, texto: e.texto, foto: `${img}/${e.foto}`, fotoGrande: `${img}/${e.fotoGrande}`, alt: e.alt, maqueta: e.maqueta, plano: e.plano,
+      /* Opcionales: dónde va el rótulo (lienzo de la maqueta) y el punto (metros del plano), si en el centro estorban. */
+      rotulo: e.rotulo, punto: e.punto })),
   };
   /* «</» no puede aparecer dentro de un <script>: se escapa al volcar el JSON. */
   const json = JSON.stringify(datos).replace(/</g, '\\u003c');

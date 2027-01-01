@@ -449,6 +449,8 @@ html[data-vista="fuera"] #par-modo { display: none; }
   .escena::before, .escena::after { content: ""; position: absolute; left: 0; right: 0; z-index: 3; pointer-events: none; }
   .escena::before { top: 0; height: 236px; background: linear-gradient(to bottom, var(--fondo) 0, var(--fondo) 150px, transparent 100%); }
   .escena::after { bottom: 0; height: 236px; background: linear-gradient(to top, var(--fondo) 0, var(--fondo) 158px, transparent 100%); }
+  /* El fundido es para el jardín. Sin entorno, la maqueta ya va recortada y taparía la terraza. */
+  .escena:not(:has(.con-entorno))::before, .escena:not(:has(.con-entorno))::after { display: none; }
   .panel { display: contents; }
   .indice-cab { position: absolute; z-index: 4; top: 62px; left: 20px; right: 20px; }
   .indice-cab .enlace { min-height: 36px; padding: 6px 0; }

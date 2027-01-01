@@ -1,0 +1,42 @@
+{
+  "destino": "~/Desktop/FOTOS-Biltmore-99/PLANO-2D-biltmore.png",
+  "origen": "Boceto a mano de Jose (27-oct-2026) + fotos 06-11; contorno 8,02 x 11,71 m del Catastro",
+  "contorno": [[0, -1.77], [4.96, -1.77], [4.96, 0], [8.02, 0], [8.02, 11.71], [0, 11.71]],
+  "estancias": [
+    {"nombre": "TERRAZA", "tipo": "exterior", "poligono": [[0, -1.77], [4.96, -1.77], [4.96, 0], [0, 0]]},
+    {"nombre": "SALÓN", "tipo": "dia", "poligono": [[0, 0], [3.38, 0], [3.38, 9.17], [0, 9.17]], "etiqueta_en": [2.0, 6.6]},
+    {"nombre": "LAVADERO", "tipo": "humedo", "poligono": [[0, 0], [1.3, 0], [1.3, 2.1], [0, 2.1]]},
+    {"nombre": "HABITACIÓN 3", "tipo": "noche", "poligono": [[3.38, 0], [8.02, 0], [8.02, 3.87], [5.17, 3.87], [5.17, 6.41], [3.38, 6.41]], "etiqueta_en": [5.7, 1.9]},
+    {"nombre": "BAÑO 2", "tipo": "humedo", "poligono": [[5.17, 3.87], [8.02, 3.87], [8.02, 6.85], [5.17, 6.85]], "etiqueta_en": [6.75, 5.7]},
+    {"nombre": "BAÑO 1", "tipo": "humedo", "poligono": [[5.17, 6.85], [8.02, 6.85], [8.02, 9.17], [5.17, 9.17]], "etiqueta_en": [6.75, 7.55]},
+    {"nombre": "", "tipo": "paso", "poligono": [[3.38, 6.41], [5.17, 6.41], [5.17, 9.17], [3.38, 9.17]]},
+    {"nombre": "HABITACIÓN 1", "tipo": "noche", "poligono": [[0, 9.17], [3.65, 9.17], [3.65, 11.71], [0, 11.71]]},
+    {"nombre": "HABITACIÓN 2", "tipo": "noche", "poligono": [[3.65, 9.17], [8.02, 9.17], [8.02, 11.71], [3.65, 11.71]]}
+  ],
+  "muebles": [
+    {"rect": [0, 2.1, 0.62, 6.0], "texto": "COCINA", "vertical": true}
+  ],
+  "correderas": [
+    {"muro": "h", "en": 0, "desde": 1.6, "hasta": 3.1}
+  ],
+  "ventanas": [
+    {"muro": "h", "en": 0, "desde": 0.25, "hasta": 1.05},
+    {"muro": "h", "en": 0, "desde": 5.7, "hasta": 7.3},
+    {"muro": "h", "en": 11.71, "desde": 1.0, "hasta": 2.6},
+    {"muro": "h", "en": 11.71, "desde": 5.0, "hasta": 6.6}
+  ],
+  "aperturas": [
+    {"muro": "h", "en": 2.1, "desde": 0.66, "hasta": 1.26, "tipo_antes": "humedo", "tipo_despues": "dia"}
+  ],
+  "puertas": [
+    {"muro": "v", "en": 0, "desde": 7.9, "hasta": 8.8, "lado": 1},
+    {"muro": "v", "en": 3.38, "desde": 5.5, "hasta": 6.3, "lado": 1},
+    {"muro": "v", "en": 3.38, "desde": 7.4, "hasta": 8.2, "lado": 1},
+    {"muro": "v", "en": 5.17, "desde": 4.2, "hasta": 5.0, "lado": 1},
+    {"muro": "v", "en": 5.17, "desde": 8.25, "hasta": 9.0, "lado": 1},
+    {"muro": "h", "en": 9.17, "desde": 2.4, "hasta": 3.2, "lado": 1},
+    {"muro": "h", "en": 9.17, "desde": 4.0, "hasta": 4.8, "lado": 1}
+  ],
+  "entrada": {"punto": [0, 8.35], "desde": "izquierda", "texto": "ENTRADA"},
+  "nota": "Plano orientativo, sin escala. La distribución y las medidas pueden variar."
+}
