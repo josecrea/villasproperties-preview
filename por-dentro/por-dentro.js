@@ -1,6 +1,6 @@
 // La vivienda por dentro — villasproperties.es
 // Foto → maqueta amueblada → estancias (rótulo sobre la maqueta, foto a pantalla completa)
-// → plano → día/noche → pedir visita.
+// → plano → mapa de la isla → día/noche → pedir visita.
 // Sin dependencias. Los datos llegan en <script type="application/json" id="por-dentro-datos">,
 // que escribe tools/build-por-dentro.js desde properties-data.js y tools/por-dentro/<slug>.json.
 (() => {
@@ -397,7 +397,7 @@
     const movil = window.matchMedia('(max-width: 760px)').matches;
     const panel = $('panel').getBoundingClientRect();
     const hueco = movil
-      ? { izq: 10, der: 10, arriba: 158, abajo: 172 }
+      ? { izq: estado.modo === 'mapa' ? 18 : 10, der: estado.modo === 'mapa' ? 18 : 10, arriba: 158, abajo: estado.modo === 'mapa' ? 84 : 172 }
       : { izq: Math.round(panel.right - escena.getBoundingClientRect().left) + 26, der: 26, arriba: 70, abajo: 84 };
     const ancho = Math.max(140, W - hueco.izq - hueco.der);
     const alto = Math.max(180, H - hueco.arriba - hueco.abajo);
@@ -405,6 +405,13 @@
     escena.style.setProperty('--cx', `${Math.round(hueco.izq + ancho / 2)}px`);
     escena.style.setProperty('--cy', `${Math.round(hueco.arriba + alto / 2)}px`);
     escena.style.setProperty('--lw', `${Math.round(Math.min(ancho, alto * proporcion))}px`);
+    const mapa = $('mapa-tenerife');
+    if (!mapa) return;
+    const [, , mw, mh] = mapa.querySelector('svg').getAttribute('viewBox').split(' ').map(Number);
+    const anchoMapa = Math.round(Math.min(ancho, (alto - 64) * mw / mh)); // 64: el pie del mapa
+    escena.style.setProperty('--mw', `${anchoMapa}px`);
+    // La letra va en unidades del dibujo: crece lo justo para no bajar de 12 px en pantallas pequeñas.
+    escena.style.setProperty('--mt', `${Math.max(3.3, 1200 / anchoMapa).toFixed(2)}px`);
   }
 
   // ── Estados de la página ──────────────────────────────────────────────────
@@ -440,6 +447,7 @@
     if (modo === 'plano') cargar('.plano');
     estado.modo = modo;
     pintar();
+    encuadrar(); // en móvil, el mapa usa el sitio de la lista de estancias
   }
 
   function ponerLuz(luz) {
@@ -517,12 +525,13 @@
       if (estado.activa) elegir(null); else salir();
     });
 
-    // Enlace directo a un estado: #dentro, #plano, #noche, #estancia=salon, #sala=salon (sin vuelo)
+    // Enlace directo a un estado: #dentro, #plano, #mapa, #noche, #estancia=salon, #sala=salon (sin vuelo)
     const claves = location.hash.slice(1).split('&').filter(Boolean);
     const valor = (k) => (claves.map((c) => c.split('=')).find(([clave]) => clave === k) || [])[1];
     if (claves.includes('noche')) ponerLuz('noche');
     if (claves.includes('plano')) ponerModo('plano');
-    if (claves.includes('dentro') || claves.includes('plano') || valor('estancia') || valor('sala')) entrar();
+    if (claves.includes('mapa') && $('mapa-tenerife')) ponerModo('mapa');
+    if (claves.includes('dentro') || claves.includes('plano') || claves.includes('mapa') || valor('estancia') || valor('sala')) entrar();
     if (porId(valor('estancia'))) elegir(valor('estancia'));
     if (porId(valor('sala'))) abrirSala(valor('sala'));
     pintar();

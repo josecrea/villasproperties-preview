@@ -8,7 +8,8 @@ Página de una sola pantalla por vivienda: `por-dentro/<slug>.html`. Se llega de
    y aterriza sobre la maqueta.
 3. **Por dentro:** la maqueta amueblada, a pantalla completa y siempre en vertical. Cada estancia
    lleva su nombre; al pulsarla se abre su foto a pantalla completa.
-4. **Maqueta / Plano** y **Día / Noche.**
+4. **Maqueta / Plano / Mapa** y **Día / Noche.** El mapa enseña la isla y, debajo, el sur ampliado con la zona
+   marcada. Sale solo de `coords` (`properties-data.js`), que es la zona y no el portal. Enlace directo: `#mapa`.
 5. **Pedir visita:** día y mañana o tarde → WhatsApp con el mensaje escrito. No guarda datos.
 
 ## Reglas que puso Jose (1-ene-2027). No se discuten

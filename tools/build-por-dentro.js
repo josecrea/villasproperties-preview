@@ -15,6 +15,8 @@
  *   · precio, metros, título, zona, referencia → properties-data.js (FUENTE ÚNICA)
  *   · estancias, zonas, fotos, textos          → tools/por-dentro/<slug>.json
  *   · imágenes                                 → assets/por-dentro/<slug>/
+ *   · mapa de la isla (vista «Mapa»)           → `coords` de properties-data.js (la ZONA, no el
+ *     portal) sobre la silueta real de tools/tenerife-mapa.js. Sin coords no hay mapa.
  *   · modelo 3D del vuelo de entrada (opcional) → sección «modelo» de ese mismo JSON, que
  *     escribe tools/plano-a-modelo.js a partir del plano 2D de la vivienda
  * En el JSON no va ninguna cifra de la vivienda: el plano es orientativo y sin escala,
@@ -39,6 +41,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+
+const MAPA = require('./tenerife-mapa.js');
 
 const RAIZ = path.join(__dirname, '..');
 const BASE = 'https://villasproperties.es';
@@ -89,7 +93,59 @@ function validar(slug, d) {
   });
 }
 
+/* ---------- El mapa ----------
+ * Un SVG en la propia página: la isla entera y, debajo, el sur ampliado con el mismo contorno.
+ * No pide nada a servidores de mapas. Referencias: OpenStreetMap (Nominatim), 01-01-2027. */
+const ISLA = [ // nombre, lat, lon, desplazamiento del texto, anclaje
+  ['Santa Cruz', 28.4672, -16.2508, -2, 1.2, 'end'],
+  ['Puerto de la Cruz', 28.4159, -16.5533, 0, 5, 'middle'],
+  ['Teide', 28.2727, -16.6423, 0, -2.6, 'middle'],
+];
+const SUR = [
+  ['Adeje', 28.1219, -16.7242, 2.4, 1.2, 'start'],
+  ['Los Cristianos', 28.0526, -16.717, 0, 5.4, 'middle'],
+  ['El Médano', 28.0462, -16.5382, 4, -2.6, 'end', 'mapa-menor'],
+  ['Aeropuerto Sur', 28.0461, -16.572, 0, 5.4, 'middle'],
+];
+const VENTANA = { x: 15, y: 63, w: 35, h: 21 }; // trozo de la silueta que se amplía
+const ESCALA = 100 / VENTANA.w;
+const SUR_Y = 88;                                // dónde empieza la ampliación en el dibujo
+const n2 = (v) => Number(v.toFixed(2));
+
+function mapa(p) {
+  if (!Array.isArray(p.coords) || p.coords.length !== 2) return '';
+  const enSur = (lat, lon) => { const [x, y] = MAPA.punto(lat, lon); return [n2((x - VENTANA.x) * ESCALA), n2((y - VENTANA.y) * ESCALA + SUR_Y)]; };
+  const [ix, iy] = MAPA.punto(...p.coords);
+  const [sx, sy] = enSur(...p.coords);
+  const alto = n2(VENTANA.h * ESCALA);
+  if (sx < 4 || sx > 96 || sy < SUR_Y + 8 || sy > SUR_Y + alto - 4) fallo(p.slug, 'sus coords quedan fuera del sur ampliado: cambia VENTANA en build-por-dentro.js');
+  const sitio = ([nombre, lat, lon, dx, dy, ancla, clase], f) => {
+    const [x, y] = f(lat, lon);
+    return `<g${clase ? ` class="${clase}"` : ''}><circle class="mapa-sitio" cx="${x}" cy="${y}" r=".8"/><text class="mapa-texto" x="${n2(x + dx)}" y="${n2(y + dy)}" text-anchor="${ancla}">${E(nombre)}</text></g>`;
+  };
+  const aqui = (x, y, r) => `<circle class="mapa-halo" cx="${x}" cy="${y}" r="${r}"/><circle class="mapa-aqui" cx="${x}" cy="${y}" r="1.7"/>`;
+  return `
+      <figure class="mapa" id="mapa-tenerife">
+        <svg viewBox="0 0 100 ${n2(SUR_Y + alto)}" role="img" aria-label="Mapa de Tenerife: la vivienda está en ${E(p.zone)}, ${E(p.town)}, en el sur de la isla. Ubicación aproximada.">
+          <path class="mapa-isla" d="${MAPA.SILUETA}"/>
+          <rect class="mapa-ventana" x="${VENTANA.x}" y="${VENTANA.y}" width="${VENTANA.w}" height="${VENTANA.h}" rx="1.2"/>
+          ${ISLA.map((r) => sitio(r, MAPA.punto)).join('\n          ')}
+          ${aqui(ix, iy, 3.2)}
+          <clipPath id="mapa-recorte"><rect x="0" y="${SUR_Y}" width="100" height="${alto}" rx="3"/></clipPath>
+          <g clip-path="url(#mapa-recorte)">
+            <rect class="mapa-mar" x="0" y="${SUR_Y}" width="100" height="${alto}"/>
+            <path class="mapa-isla" transform="translate(${n2(-VENTANA.x * ESCALA)} ${n2(SUR_Y - VENTANA.y * ESCALA)}) scale(${n2(ESCALA)})" d="${MAPA.SILUETA}"/>
+          </g>
+          ${SUR.map((r) => sitio(r, enSur)).join('\n          ')}
+          ${aqui(sx, sy, 5)}
+          <text class="mapa-zona" x="${sx}" y="${n2(sy - 7)}" text-anchor="${sx < 30 ? 'start' : 'middle'}"${sx < 30 ? ` dx="-4"` : ''}>${E(p.zone)}</text>
+        </svg>
+        <figcaption>Ubicación aproximada: la zona, no el portal. <a class="enlace" href="https://www.google.com/maps/@${p.coords[0]},${p.coords[1]},15z" target="_blank" rel="noopener">Ver la zona en Google Maps</a> <span>Contorno © OpenStreetMap</span></figcaption>
+      </figure>`;
+}
+
 function pagina(p, d) {
+  const conMapa = mapa(p);
   const img = `../assets/por-dentro/${p.slug}`;
   const ficha = `../vivienda-${p.slug}.html`;
   const cifras = [euro(p.price), `${p.built} m² construidos`, plural(p.beds, 'habitación', 'habitaciones'), plural(p.baths, 'baño', 'baños')].join(' · ');
@@ -143,7 +199,7 @@ ${csp}
 <body>
 
 <header class="cabecera">
-  <a class="marca" href="../index.html">Villa’s Properties</a>
+  <a class="marca" href="../index.html"><img src="../assets/brand/logo-disc.webp" width="44" height="44" alt=""><span>Villa’s Properties</span></a>
   <button class="pildora accion" type="button" id="abrir-visita">Pedir visita</button>
 </header>
 
@@ -181,7 +237,7 @@ ${csp}
         <svg class="zonas zonas-maqueta" id="zonas-maqueta" viewBox="0 0 ${d.maqueta.lienzo[0]} ${d.maqueta.lienzo[1]}" aria-hidden="true"></svg>
         <svg class="zonas zonas-plano" id="zonas-plano" viewBox="0 0 ${d.plano.lienzo[0]} ${d.plano.lienzo[1]}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
         <div class="rotulos" id="rotulos"></div>
-      </div>
+      </div>${conMapa}
     </div>
 
     <aside class="panel" id="panel">
@@ -220,7 +276,7 @@ ${csp}
 <div class="barra" role="group" aria-label="Cómo ver la vivienda">
   <div class="par" id="par-modo" role="group" aria-label="Vista">
     <button type="button" data-modo="maqueta" aria-pressed="true">Maqueta</button>
-    <button type="button" data-modo="plano" aria-pressed="false">Plano</button>
+    <button type="button" data-modo="plano" aria-pressed="false">Plano</button>${conMapa ? '\n    <button type="button" data-modo="mapa" aria-pressed="false">Mapa</button>' : ''}
   </div>
   <div class="par" id="par-luz" role="group" aria-label="Luz">
     <button type="button" data-luz="dia" aria-pressed="true">Día</button>
