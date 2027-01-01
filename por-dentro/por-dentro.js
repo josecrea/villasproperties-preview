@@ -351,6 +351,16 @@
   const postura = (tx, ty, giroX, giroZ, e, c) => `translate3d(${tx}px, ${ty}px, 0) rotateX(${giroX}deg) rotateZ(${giroZ}deg) `
     + `scale3d(${e * c.escala}, ${e * c.escala * c.estirarY}, ${e * c.escala}) translateZ(${-MODELO.altura * MODELO.pxPorMetro}px)`;
 
+  // El suelo del vuelo se pide y se descodifica ANTES de despegar: si no, el primer medio
+  // segundo del vuelo se queda clavado esperando a la imagen.
+  function prepararSuelo() {
+    if (!sueloVuelo) return;
+    const src = estado.luz === 'noche' ? DATOS.entorno.noche : DATOS.entorno.dia;
+    if (sueloVuelo.getAttribute('src') === src) return;
+    sueloVuelo.src = src;
+    if (sueloVuelo.decode) sueloVuelo.decode().catch(() => {});
+  }
+
   function volar() {
     const c = MODELO.camara;
     const [ancho, alto] = MODELO.lienzo;
@@ -360,7 +370,7 @@
       { transform: postura(c.tx, c.ty, c.giroX, 0, 1, c), offset: 1 },
     ];
     const opciones = { duration: 2600, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' };
-    if (sueloVuelo) sueloVuelo.src = estado.luz === 'noche' ? DATOS.entorno.noche : DATOS.entorno.dia;
+    prepararSuelo();
     raiz.dataset.volando = '';
     const mundos = [$('mundo'), $('mundo-suelo')];
     mundos.forEach((m) => m.getAnimations().forEach((a) => a.cancel())); // un vuelo anterior no deja rastro
@@ -439,6 +449,7 @@
   function ponerLuz(luz) {
     if (luz === 'noche') cargar('.fuera-noche, .maqueta-noche');
     estado.luz = luz;
+    prepararSuelo();
     pintar();
   }
 
@@ -491,7 +502,7 @@
 
     // La maqueta no compite con la foto de entrada: se pide cuando la página ya ha cargado
     // (o antes, si alguien se acerca al botón).
-    const precarga = () => cargar('.maqueta-dia');
+    const precarga = () => { cargar('.maqueta-dia'); prepararSuelo(); };
     if (document.readyState === 'complete') setTimeout(precarga, 300);
     else window.addEventListener('load', () => setTimeout(precarga, 300), { once: true });
     ['pointerenter', 'focus', 'touchstart'].forEach((ev) => $('entrar').addEventListener(ev, precarga, { once: true, passive: true }));

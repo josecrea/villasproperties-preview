@@ -12,7 +12,7 @@
   --atlantico-oscuro: #3f5f54;
   --atlantico-suave: #dfe8e3;
 
-  --fondo: #faf8f5;            /* el fondo de la maqueta de día, medido en la imagen */
+  --fondo: #f8f3f0;            /* la base lisa de la imagen de día, medida en la imagen */
   --texto: var(--tinta);
   --texto-suave: #575d66;
   --linea: rgba(32, 36, 42, .16);
@@ -267,7 +267,7 @@ html[data-volando] .vuelo { opacity: 1; visibility: visible; transition: opacity
   mask-image: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 5%, #000 95%, transparent 100%);
   mask-composite: intersect;
 }
-.mundo { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; transform-style: preserve-3d; }
+.mundo { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; transform-style: preserve-3d; will-change: transform; }
 .mundo > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .suelo { overflow: visible; }
 .suelo polygon { fill: var(--suelo); stroke: var(--suelo); stroke-width: 1; }

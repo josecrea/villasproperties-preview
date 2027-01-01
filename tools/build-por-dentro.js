@@ -211,7 +211,7 @@ ${csp}
         </figure>
       </div>
     </aside>
-    <p class="aviso">${mc ? 'Maqueta y entorno ilustrativos, y plano orientativo, sin escala: la distribución, las medidas y la posición dentro de la urbanización pueden variar.' : 'Maqueta ilustrativa y plano orientativo, sin escala: la distribución y las medidas pueden variar.'} Los muebles se han tomado de las fotos de la ficha.</p>
+    <p class="aviso">${mc ? 'Maqueta y jardín ilustrativos, y plano orientativo, sin escala: la distribución, las medidas y la posición dentro de la urbanización pueden variar. No se representan las viviendas colindantes.' : 'Maqueta ilustrativa y plano orientativo, sin escala: la distribución y las medidas pueden variar.'} Los muebles se han tomado de las fotos de la ficha.</p>
   </section>
 </main>
 

@@ -1,7 +1,7 @@
 {
   "//": "Datos de «la vivienda por dentro». Las cifras (precio, metros) NO van aquí: salen de properties-data.js. Lo genera a HTML tools/build-por-dentro.js.",
   "slug": "costa-adeje-torviscas",
-  "origen": "Plano orientativo sin escala (skill plano-2d-boceto, boceto de Jose, 15-nov-2026). Maqueta ilustrativa hecha a partir del plano y de las fotos de la ficha. El entorno (jardín, caminos, terrazas vecinas, piscina) es una RECREACIÓN ilustrativa añadida el 1-ene-2027, tomando como referencia de materiales y carácter la ortofoto pública de GRAFCAN (OrtoExpress) de la urbanización: no representa la posición real de la vivienda dentro de ella. La versión de noche es una edición de esa misma imagen. Por orden de Jose (1-ene-2027) solo se recrea el exterior: el interior es la maqueta original, pegada encima.",
+  "origen": "Plano orientativo sin escala (skill plano-2d-boceto, boceto de Jose, 15-nov-2026). Maqueta ilustrativa hecha a partir del plano y de las fotos de la ficha. Órdenes de Jose (1-ene-2027): solo se recrea el EXTERIOR y NO se inventan construcciones colindantes (muros, terrazas vecinas, tejados): no se sabe qué hay a los lados. Por eso el entorno es solo jardín y piscina por el lado de la terraza (lo que consta en la ficha: «terraza con vistas a la piscina»), con la ortofoto pública de GRAFCAN como referencia de materiales, y base lisa alrededor de la parte construida. El interior es la maqueta original pegada encima. La noche sale de oscurecer el exterior de día (no es una generación aparte).",
   "fuera": {
     "dia": {
       "base": "fuera-dia",
@@ -25,14 +25,14 @@
       622,
       1100
     ],
-    "alt": "Maqueta sin techo del apartamento, vista desde arriba: terraza, salón, dormitorios, baño y cocina, rodeada de una recreación del jardín, los caminos y el borde de la piscina de la urbanización",
+    "alt": "Maqueta sin techo del apartamento, vista desde arriba: terraza, salón, dormitorios, baño y cocina; junto a la terraza, una recreación del jardín y del borde de la piscina de la urbanización",
     "marco": {
-      "x": 0.168578,
-      "y": 0.121575,
-      "w": 0.635894,
-      "h": 0.839897
+      "x": 0.159404,
+      "y": 0.107877,
+      "w": 0.646216,
+      "h": 0.859161
     },
-    "//": "marco = dónde cae el encuadre de la maqueta (lienzo 622 × 1100, el de las zonas) dentro de la imagen con entorno, en fracciones de esta. El INTERIOR de la vivienda no es recreación: es la maqueta original pegada encima (294,284 · 1109 × 1962 px sobre 1744 × 2336); lo recreado es solo de los muros hacia fuera."
+    "//": "marco = dónde cae el encuadre de la maqueta (lienzo 622 × 1100, el de las zonas) dentro de la imagen con entorno, en fracciones de esta. El INTERIOR de la vivienda no es recreación: es la maqueta original pegada encima (278,252 · 1127 × 2007 px sobre 1744 × 2336); lo recreado es solo de los muros hacia fuera."
   },
   "plano": {
     "archivo": "plano.webp",
