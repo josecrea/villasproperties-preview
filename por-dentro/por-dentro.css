@@ -139,6 +139,12 @@ html[data-luz="noche"] .fuera-noche { opacity: 1; }
 .a-ficha { margin-top: 18px; }
 .cifras { margin-bottom: 28px; font-size: clamp(1rem, 1.35vw, 1.1875rem); max-width: 64ch; }
 
+/* Durante el vuelo no se pisan los dos textos: el de la foto se va primero y los paneles llegan después. */
+.fuera-texto { transition: opacity .3s ease; }
+html[data-vista="dentro"] .fuera-texto { opacity: 0; }
+.indice, .detalle { transition: opacity .6s ease calc(var(--dur) * .55); }
+html[data-vista="fuera"] .indice, html[data-vista="fuera"] .detalle { opacity: 0; transition: opacity .2s ease; }
+
 html[data-vista="dentro"] .fuera {
   transform: scale(1.5) translateY(7%); opacity: 0; visibility: hidden; pointer-events: none;
   transition: transform var(--dur) var(--curva), opacity calc(var(--dur) * .75) ease, visibility 0s linear var(--dur);
