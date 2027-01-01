@@ -99,5 +99,5 @@ mano y manda la foto). Sin boceto no hay página: la distribución no se deduce 
 | Vivienda | Estado |
 |---|---|
 | `costa-adeje-torviscas` | Hecha, con entorno (jardín y piscina por el lado de la terraza). |
-| `las-chafiras-biltmore` | Hecha, sin entorno. La maqueta la tiene que aprobar Jose antes de fusionar. Contorno del recorte: `[[41,51],[547,51],[552,218],[864,218],[884,1496],[863,1549],[28,1549],[21,1496],[24,1060],[36,600]]`. El lavadero no es pulsable: no hay foto. |
+| `las-chafiras-biltmore` | Hecha, sin entorno. Maqueta aprobada por Jose y publicada el 1-ene-2027. Contorno del recorte: `[[41,51],[547,51],[552,218],[864,218],[884,1496],[863,1549],[28,1549],[21,1496],[24,1060],[36,600]]`. El lavadero no es pulsable: no hay foto. |
 | `cabo-blanco-arona`, `los-abrigos-granadilla`, `casco-adeje-la-paz`, `el-fraile-2hab`, `el-fraile-loft` | Sin boceto ni plano. No se pueden hacer hasta que Jose dibuje la distribución. |
