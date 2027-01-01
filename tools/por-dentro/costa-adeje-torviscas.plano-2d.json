@@ -1,0 +1,318 @@
+{
+ "origen": "Boceto a mano de Jose (15-nov-2026), 68 m2. Sin Catastro ni fotos: escalado a 68 m2 sobre la forma del boceto + correcciones de Jose sobre captura (15-nov): LV es BAÑO, ventana en hab. 2 al hueco, muro bajo la puerta de entrada y sin tabique desde ahí; puerta de hab. 1 simétrica a la de hab. 2; pasillo de entrada de 1 m libre; hab. 2 algo más ancha (fondo 3,14 m); terraza más grande, todas las puertas de 80 cm; terraza también más ancha por la derecha (captura de Jose)",
+ "contorno": [
+  [
+   0,
+   -5.4
+  ],
+  [
+   7.75,
+   -5.4
+  ],
+  [
+   7.75,
+   0
+  ],
+  [
+   6.96,
+   0
+  ],
+  [
+   6.96,
+   8.85
+  ],
+  [
+   3.19,
+   8.85
+  ],
+  [
+   3.19,
+   11.36
+  ],
+  [
+   0,
+   11.36
+  ]
+ ],
+ "estancias": [
+  {
+   "nombre": "TERRAZA",
+   "tipo": "exterior",
+   "poligono": [
+    [
+     0,
+     -5.4
+    ],
+    [
+     7.75,
+     -5.4
+    ],
+    [
+     7.75,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "nombre": "SALÓN",
+   "tipo": "dia",
+   "poligono": [
+    [
+     0,
+     0
+    ],
+    [
+     3.55,
+     0
+    ],
+    [
+     3.55,
+     3.88
+    ],
+    [
+     4.45,
+     3.88
+    ],
+    [
+     4.45,
+     5.71
+    ],
+    [
+     0,
+     5.71
+    ]
+   ],
+   "etiqueta_en": [
+    1.78,
+    2.4
+   ]
+  },
+  {
+   "nombre": "HABITACIÓN 1",
+   "tipo": "noche",
+   "poligono": [
+    [
+     3.55,
+     0
+    ],
+    [
+     6.96,
+     0
+    ],
+    [
+     6.96,
+     3.88
+    ],
+    [
+     3.55,
+     3.88
+    ]
+   ]
+  },
+  {
+   "nombre": "BAÑO",
+   "tipo": "humedo",
+   "poligono": [
+    [
+     4.45,
+     3.88
+    ],
+    [
+     6.96,
+     3.88
+    ],
+    [
+     6.96,
+     5.71
+    ],
+    [
+     4.45,
+     5.71
+    ]
+   ],
+   "etiqueta_en": [
+    5.8,
+    5.15
+   ]
+  },
+  {
+   "nombre": "HABITACIÓN 2",
+   "tipo": "noche",
+   "poligono": [
+    [
+     3.19,
+     5.71
+    ],
+    [
+     6.96,
+     5.71
+    ],
+    [
+     6.96,
+     8.85
+    ],
+    [
+     3.19,
+     8.85
+    ]
+   ],
+   "etiqueta_en": [
+    5.1,
+    7.5
+   ]
+  },
+  {
+   "nombre": "",
+   "tipo": "paso",
+   "poligono": [
+    [
+     0,
+     5.71
+    ],
+    [
+     1.1,
+     5.71
+    ],
+    [
+     1.1,
+     9.95
+    ],
+    [
+     0,
+     9.95
+    ]
+   ]
+  },
+  {
+   "nombre": "",
+   "tipo": "dia",
+   "poligono": [
+    [
+     1.1,
+     5.71
+    ],
+    [
+     3.19,
+     5.71
+    ],
+    [
+     3.19,
+     11.36
+    ],
+    [
+     0,
+     11.36
+    ],
+    [
+     0,
+     9.95
+    ],
+    [
+     1.1,
+     9.95
+    ]
+   ]
+  }
+ ],
+ "muebles": [
+  {
+   "rect": [
+    2.28,
+    6.93,
+    3.19,
+    11.2
+   ],
+   "texto": "COCINA",
+   "vertical": true
+  }
+ ],
+ "correderas": [
+  {
+   "muro": "h",
+   "en": 0,
+   "desde": 0.64,
+   "hasta": 3.1
+  }
+ ],
+ "ventanas": [
+  {
+   "muro": "h",
+   "en": 0,
+   "desde": 3.9,
+   "hasta": 4.85
+  },
+  {
+   "muro": "v",
+   "en": 3.19,
+   "desde": 9.25,
+   "hasta": 10.15
+  },
+  {
+   "muro": "h",
+   "en": 8.85,
+   "desde": 3.9,
+   "hasta": 5.3
+  }
+ ],
+ "aperturas": [
+  {
+   "muro": "h",
+   "en": 5.71,
+   "desde": 0.06,
+   "hasta": 1.04,
+   "tipo_antes": "dia",
+   "tipo_despues": "paso"
+  },
+  {
+   "muro": "h",
+   "en": 5.71,
+   "desde": 1.16,
+   "hasta": 3.13,
+   "tipo_antes": "dia",
+   "tipo_despues": "dia"
+  }
+ ],
+ "puertas": [
+  {
+   "muro": "v",
+   "en": 0,
+   "desde": 9.0,
+   "hasta": 9.8,
+   "lado": 1
+  },
+  {
+   "muro": "v",
+   "en": 4.45,
+   "desde": 4.0,
+   "hasta": 4.8,
+   "lado": 1
+  },
+  {
+   "muro": "h",
+   "en": 3.88,
+   "desde": 3.6,
+   "hasta": 4.4,
+   "lado": -1
+  },
+  {
+   "muro": "h",
+   "en": 5.71,
+   "desde": 3.6,
+   "hasta": 4.4,
+   "lado": 1
+  }
+ ],
+ "entrada": {
+  "punto": [
+   0,
+   9.35
+  ],
+  "desde": "izquierda",
+  "texto": "ENTRADA"
+ },
+ "nota": "Plano orientativo, sin escala. La distribución y las medidas pueden variar."
+}

@@ -277,7 +277,8 @@ const escribe = (rel, contenido) => {
   fs.writeFileSync(abs, contenido, 'utf8');
 };
 
-const fuentes = fs.existsSync(DATOS) ? fs.readdirSync(DATOS).filter((f) => f.endsWith('.json')).sort() : [];
+/* <slug>.plano-2d.json es el plano del que sale el modelo 3D (tools/plano-a-modelo.js): no es una vivienda. */
+const fuentes = fs.existsSync(DATOS) ? fs.readdirSync(DATOS).filter((f) => f.endsWith('.json') && !f.endsWith('.plano-2d.json')).sort() : [];
 const vigentes = new Set();
 fuentes.forEach((f) => {
   const slug = f.replace(/\.json$/, '');
