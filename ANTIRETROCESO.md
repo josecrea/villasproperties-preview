@@ -445,5 +445,8 @@ La escribe `tools/build-por-dentro.js` desde `properties-data.js` y `tools/por-d
 
 | El modelo 3D del vuelo (`modelo` en el JSON) lo escribe `tools/plano-a-modelo.js` desde el plano 2D; no se edita a mano | el modelo deja de aterrizar sobre la maqueta (sus coordenadas están ajustadas a ella, no son metros reales) |
 | Si se cambia la maqueta o las zonas «maqueta» de las estancias, se vuelve a ejecutar `plano-a-modelo.js` | el modelo y la maqueta no coinciden al final del vuelo (el script avisa si el desvío pasa de 12 px) |
+| El entorno de la maqueta (jardín, caminos, piscina) es una **recreación ilustrativa**, y la página lo dice | se presentaría como real la posición de la vivienda dentro de la urbanización, que no se publica |
+| `maqueta.marco` del JSON sale de `tools/encajar-entorno.js` (maqueta sola contra maqueta con entorno) | rótulos, zonas y modelo 3D dejan de caer sobre la vivienda |
+| Las imágenes aéreas de Google Maps no se copian a la web; la referencia usada es la ortofoto pública de GRAFCAN/IGN, y solo como referencia | problema de licencia |
 
 Comprobación: `node tools/build-por-dentro.js --check && node tools/build-fichas.js --check`.

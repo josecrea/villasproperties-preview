@@ -1,7 +1,7 @@
 {
   "//": "Datos de «la vivienda por dentro». Las cifras (precio, metros) NO van aquí: salen de properties-data.js. Lo genera a HTML tools/build-por-dentro.js.",
   "slug": "costa-adeje-torviscas",
-  "origen": "Plano orientativo sin escala (skill plano-2d-boceto, boceto de Jose, 15-nov-2026). Maqueta ilustrativa hecha a partir del plano y de las fotos de la ficha; la versión de noche y la de fondo claro son ediciones de esa misma maqueta (1-ene-2027).",
+  "origen": "Plano orientativo sin escala (skill plano-2d-boceto, boceto de Jose, 15-nov-2026). Maqueta ilustrativa hecha a partir del plano y de las fotos de la ficha. El entorno (jardín, caminos, terrazas vecinas, piscina) es una RECREACIÓN ilustrativa añadida el 1-ene-2027, tomando como referencia de materiales y carácter la ortofoto pública de GRAFCAN (OrtoExpress) de la urbanización: no representa la posición real de la vivienda dentro de ella. La versión de noche es una edición de esa misma imagen.",
   "fuera": {
     "dia": {
       "base": "fuera-dia",
@@ -17,15 +17,22 @@
     }
   },
   "maqueta": {
-    "dia": "maqueta-dia.webp",
-    "noche": "maqueta-noche.webp",
-    "ancho": 900,
-    "alto": 1592,
+    "dia": "entorno-dia.webp",
+    "noche": "entorno-noche.webp",
+    "ancho": 1200,
+    "alto": 1607,
     "lienzo": [
       622,
       1100
     ],
-    "alt": "Maqueta sin techo del apartamento: terraza arriba, salón y dormitorio principal en el centro, baño, segundo dormitorio y cocina abajo"
+    "alt": "Maqueta sin techo del apartamento, vista desde arriba: terraza, salón, dormitorios, baño y cocina, rodeada de una recreación del jardín, los caminos y el borde de la piscina de la urbanización",
+    "marco": {
+      "x": 0.16869,
+      "y": 0.12161,
+      "w": 0.63611,
+      "h": 0.83994
+    },
+    "//": "marco = dónde cae el encuadre de la maqueta (lienzo 622 × 1100, el de las zonas) dentro de la imagen con entorno, en fracciones de esta. Sale de registrar por correlación la maqueta original contra la imagen con entorno."
   },
   "plano": {
     "archivo": "plano.webp",

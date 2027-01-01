@@ -100,6 +100,12 @@ function pagina(p, d) {
     ['Planta', p.floor],
     ['Orientación', p.orientation],
   ].filter(([, v]) => v);
+  /* Si la maqueta trae su entorno, la imagen es más grande que el encuadre de la lámina: se
+     coloca de modo que la vivienda caiga exactamente donde caía la maqueta sola. */
+  const mc = d.maqueta.marco;
+  const pct = (v) => `${(v * 100).toFixed(3)}%`;
+  const encaje = mc ? ` style="left:-${pct(mc.x / mc.w)};top:-${pct(mc.y / mc.h)};width:${pct(1 / mc.w)};height:${pct(1 / mc.h)}"` : '';
+  const claseMaqueta = mc ? 'capa maqueta con-entorno' : 'capa maqueta';
   const srcset = (base) => `${img}/${base}-800.webp 800w, ${img}/${base}-1500.webp 1500w`;
   const datos = {
     vivienda: { ref: p.ref, titulo: p.title, zona: p.zone, precio: euro(p.price), whatsapp: WA },
@@ -170,15 +176,15 @@ ${csp}
       <ol class="estancias" id="estancias" aria-label="Estancias"></ol>
       <p class="vistas" id="vistas" aria-live="polite"></p>
       <p class="todo-visto" id="todo-visto" hidden>Ya la conoces por dentro. <button class="enlace" type="button" id="visita-final">¿La vemos en persona?</button></p>
-      <p class="aviso">Maqueta ilustrativa y plano orientativo, sin escala: la distribución y las medidas pueden variar. Los muebles se han tomado de las fotos de la ficha.</p>
+      <p class="aviso">${mc ? 'Maqueta y entorno ilustrativos, y plano orientativo, sin escala: la distribución, las medidas y la posición dentro de la urbanización pueden variar.' : 'Maqueta ilustrativa y plano orientativo, sin escala: la distribución y las medidas pueden variar.'} Los muebles se han tomado de las fotos de la ficha.</p>
     </div>
 
     <div class="escena">
       <div class="lamina" id="lamina">
         <div class="vuelo" id="vuelo" aria-hidden="true"><div class="vuelo-lienzo" id="vuelo-lienzo"><div class="mundo" id="mundo"></div></div></div>
-        <img class="capa maqueta maqueta-dia" data-src="${img}/${E(d.maqueta.dia)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async"
+        <img class="${claseMaqueta} maqueta-dia"${encaje} data-src="${img}/${E(d.maqueta.dia)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async"
              alt="${E(d.maqueta.alt)}">
-        <img class="capa maqueta maqueta-noche" data-src="${img}/${E(d.maqueta.noche)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async" alt="">
+        <img class="${claseMaqueta} maqueta-noche"${encaje} data-src="${img}/${E(d.maqueta.noche)}" width="${d.maqueta.ancho}" height="${d.maqueta.alto}" decoding="async" alt="">
         <img class="capa plano" data-src="${img}/${E(d.plano.archivo)}" width="${d.plano.ancho}" height="${d.plano.alto}" decoding="async"
              alt="${E(d.plano.alt)}">
         <svg class="zonas zonas-maqueta" id="zonas-maqueta" viewBox="0 0 ${d.maqueta.lienzo[0]} ${d.maqueta.lienzo[1]}" aria-hidden="true"></svg>

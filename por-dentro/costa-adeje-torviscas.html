@@ -13,7 +13,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self'; font-src 'self'; connect-src 'self' https://odoo.okservice.es https://api.github.com https://uploads.github.com https://overpass-api.de; form-action 'self' https://odoo.okservice.es; frame-src 'none'; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" as="image" href="../assets/por-dentro/costa-adeje-torviscas/fuera-dia-1500.webp" imagesrcset="../assets/por-dentro/costa-adeje-torviscas/fuera-dia-800.webp 800w, ../assets/por-dentro/costa-adeje-torviscas/fuera-dia-1500.webp 1500w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="por-dentro.css?v=1107545fce">
+<link rel="stylesheet" href="por-dentro.css?v=7de485d315">
 </head>
 <body>
 
@@ -54,15 +54,15 @@
       <ol class="estancias" id="estancias" aria-label="Estancias"></ol>
       <p class="vistas" id="vistas" aria-live="polite"></p>
       <p class="todo-visto" id="todo-visto" hidden>Ya la conoces por dentro. <button class="enlace" type="button" id="visita-final">¿La vemos en persona?</button></p>
-      <p class="aviso">Maqueta ilustrativa y plano orientativo, sin escala: la distribución y las medidas pueden variar. Los muebles se han tomado de las fotos de la ficha.</p>
+      <p class="aviso">Maqueta y entorno ilustrativos, y plano orientativo, sin escala: la distribución, las medidas y la posición dentro de la urbanización pueden variar. Los muebles se han tomado de las fotos de la ficha.</p>
     </div>
 
     <div class="escena">
       <div class="lamina" id="lamina">
         <div class="vuelo" id="vuelo" aria-hidden="true"><div class="vuelo-lienzo" id="vuelo-lienzo"><div class="mundo" id="mundo"></div></div></div>
-        <img class="capa maqueta maqueta-dia" data-src="../assets/por-dentro/costa-adeje-torviscas/maqueta-dia.webp" width="900" height="1592" decoding="async"
-             alt="Maqueta sin techo del apartamento: terraza arriba, salón y dormitorio principal en el centro, baño, segundo dormitorio y cocina abajo">
-        <img class="capa maqueta maqueta-noche" data-src="../assets/por-dentro/costa-adeje-torviscas/maqueta-noche.webp" width="900" height="1592" decoding="async" alt="">
+        <img class="capa maqueta con-entorno maqueta-dia" style="left:-26.519%;top:-14.478%;width:157.206%;height:119.056%" data-src="../assets/por-dentro/costa-adeje-torviscas/entorno-dia.webp" width="1200" height="1607" decoding="async"
+             alt="Maqueta sin techo del apartamento, vista desde arriba: terraza, salón, dormitorios, baño y cocina, rodeada de una recreación del jardín, los caminos y el borde de la piscina de la urbanización">
+        <img class="capa maqueta con-entorno maqueta-noche" style="left:-26.519%;top:-14.478%;width:157.206%;height:119.056%" data-src="../assets/por-dentro/costa-adeje-torviscas/entorno-noche.webp" width="1200" height="1607" decoding="async" alt="">
         <img class="capa plano" data-src="../assets/por-dentro/costa-adeje-torviscas/plano.webp" width="900" height="1479" decoding="async"
              alt="Plano orientativo del apartamento con las estancias rotuladas">
         <svg class="zonas zonas-maqueta" id="zonas-maqueta" viewBox="0 0 622 1100" aria-hidden="true"></svg>
@@ -111,7 +111,7 @@
 <dialog class="sala" id="sala" aria-labelledby="sala-nombre">
   <img class="sala-foto" id="sala-foto" src="../assets/por-dentro/costa-adeje-torviscas/foto-terraza-1500.webp" width="1500" height="1000" loading="lazy" decoding="async" alt="Terraza con suelo de madera, mesa para seis y la corredera del salón abierta">
   <button class="sala-volver" type="button" id="sala-volver">
-    <img class="sala-mini" data-src="../assets/por-dentro/costa-adeje-torviscas/maqueta-dia.webp" width="900" height="1592" decoding="async" alt="">
+    <img class="sala-mini" data-src="../assets/por-dentro/costa-adeje-torviscas/entorno-dia.webp" width="1200" height="1607" decoding="async" alt="">
     <span>Volver a la maqueta</span>
   </button>
   <button class="pildora accion sala-visita" type="button" id="sala-visita">Pedir visita</button>
