@@ -388,8 +388,8 @@
 
   // ── Encuadre: la vivienda ocupa todo el sitio que deja la pantalla ────────
   // El panel (o, en móvil, el título y las estancias) y las barras dejan un hueco; la lámina
-  // se mete en él lo más grande que quepa. Si el hueco es apaisado, la vivienda se tumba
-  // (un cuarto de vuelta): vista desde arriba, da igual dónde quede «arriba».
+  // se mete en él lo más grande que quepa. SIEMPRE de pie (orden de Jose, 1-ene-2027): la
+  // terraza arriba, tal como está dibujado el plano, también en pantallas apaisadas.
   function encuadrar() {
     const escena = $('escena');
     const W = escena.clientWidth; const H = escena.clientHeight;
@@ -398,17 +398,13 @@
     const panel = $('panel').getBoundingClientRect();
     const hueco = movil
       ? { izq: 10, der: 10, arriba: 158, abajo: 172 }
-      : { izq: Math.round(panel.right - escena.getBoundingClientRect().left) + 26, der: 26, arriba: 78, abajo: 92 };
+      : { izq: Math.round(panel.right - escena.getBoundingClientRect().left) + 26, der: 26, arriba: 70, abajo: 84 };
     const ancho = Math.max(140, W - hueco.izq - hueco.der);
     const alto = Math.max(180, H - hueco.arriba - hueco.abajo);
-    const proporcion = DATOS.lienzo[0] / DATOS.lienzo[1]; // ancho / alto de la lámina, de pie
-    const tumbada = !movil && ancho > alto;
-    const lw = tumbada ? Math.min(alto, ancho * proporcion) : Math.min(ancho, alto * proporcion);
+    const proporcion = DATOS.lienzo[0] / DATOS.lienzo[1]; // ancho / alto de la lámina
     escena.style.setProperty('--cx', `${Math.round(hueco.izq + ancho / 2)}px`);
     escena.style.setProperty('--cy', `${Math.round(hueco.arriba + alto / 2)}px`);
-    escena.style.setProperty('--lw', `${Math.round(lw)}px`);
-    escena.style.setProperty('--lwp', `${Math.round(Math.min(ancho, alto * proporcion))}px`);
-    escena.style.setProperty('--giro', tumbada ? '90deg' : '0deg');
+    escena.style.setProperty('--lw', `${Math.round(Math.min(ancho, alto * proporcion))}px`);
   }
 
   // ── Estados de la página ──────────────────────────────────────────────────

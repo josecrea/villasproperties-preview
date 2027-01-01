@@ -154,18 +154,16 @@ html[data-vista="dentro"] .fuera {
 .dentro { position: relative; height: 100dvh; overflow: clip; transition: visibility 0s linear 0s; }
 html[data-vista="fuera"] .dentro { visibility: hidden; transition: visibility 0s linear var(--dur); }
 
-/* La escena es la pantalla entera. El tamaño, el sitio y el giro de la lámina los calcula
-   por-dentro.js (encuadrar): en pantallas apaisadas la vivienda se tumba para llenarlas. */
+/* La escena es la pantalla entera. El tamaño y el sitio de la lámina los calcula
+   por-dentro.js (encuadrar). La vivienda va SIEMPRE de pie, con la terraza arriba. */
 .escena { position: absolute; inset: 0; }
 .lamina {
   position: absolute; left: var(--cx, 50%); top: var(--cy, 50%);
   width: var(--lw, 300px); aspect-ratio: 1520 / 2688;
   background: var(--fondo); /* base para que el plano se funda con el fondo (multiply / screen) */
-  transform: translate(-50%, -50%) rotate(var(--giro, 0deg));
-  transition: transform .9s var(--curva), width .9s var(--curva), opacity calc(var(--dur) * .6) ease;
+  transform: translate(-50%, -50%);
+  transition: opacity calc(var(--dur) * .6) ease;
 }
-/* El plano lleva los nombres escritos: se enseña siempre derecho. */
-html[data-modo="plano"] .lamina { width: var(--lwp, 300px); transform: translate(-50%, -50%) rotate(0deg); }
 html[data-vista="fuera"] .lamina { opacity: 0; }
 
 /* El panel: tarjeta flotante con el título, la lista de estancias y el detalle. */
@@ -293,8 +291,7 @@ html[data-aterrizando] .lamina .capa.maqueta { transition: none; }
 .rotulos { position: absolute; inset: 0; pointer-events: none; transition: opacity .4s ease, visibility 0s linear 0s; }
 html[data-modo="plano"] .rotulos { opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s; }
 .rotulo {
-  /* la lámina puede ir tumbada: el rótulo se gira al revés para leerse siempre derecho */
-  position: absolute; transform: translate(-50%, -50%) rotate(calc(var(--giro, 0deg) * -1)); pointer-events: auto;
+  position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
   display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 8px;
   border: 1px solid var(--linea); border-radius: 999px; background: var(--par-fondo); color: var(--texto);
   font-size: .8125rem; font-weight: 600; line-height: 1.2; white-space: nowrap;

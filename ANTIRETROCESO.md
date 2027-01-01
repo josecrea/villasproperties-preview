@@ -450,5 +450,6 @@ La escribe `tools/build-por-dentro.js` desde `properties-data.js` y `tools/por-d
 | Las imágenes aéreas de Google Maps no se copian a la web; la referencia usada es la ortofoto pública de GRAFCAN/IGN, y solo como referencia | problema de licencia |
 | **Solo se recrea el exterior** (orden de Jose, 01-01-2027): el interior de la imagen con entorno es la maqueta original pegada encima | se publicaría un interior «reinventado» por el generador de imágenes en vez del aprobado |
 | **No se inventan construcciones colindantes** (orden de Jose, 01-01-2027): ni muros, ni terrazas vecinas, ni tejados. El entorno es solo jardín y piscina por el lado de la terraza; alrededor de la parte construida, base lisa | se enseñaría como real algo que nadie sabe cómo es |
+| **La vivienda va siempre en vertical** (orden de Jose, 01-01-2027), con la terraza arriba, también en pantallas apaisadas | se tumbaría para llenar la pantalla, y Jose ya lo ha rechazado |
 
 Comprobación: `node tools/build-por-dentro.js --check && node tools/build-fichas.js --check`.
