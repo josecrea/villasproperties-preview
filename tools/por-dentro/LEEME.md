@@ -141,5 +141,5 @@ mano y manda la foto). Sin boceto no hay maqueta ni plano: la distribución no s
 | `costa-adeje-torviscas` | Hecha, con entorno (jardín y piscina por el lado de la terraza) y recorrido en vídeo: los seis planos de nov-2026 (`~/villas-insta360/2026-11-13-telegram/videos/higgsfield/foto-*.mp4`), recortados un 7 % por el filo de la foto. |
 | `las-chafiras-biltmore` | Hecha, sin entorno, recorrido con fotos (su vídeo montado lleva rótulos grabados: no sirve aquí). Maqueta aprobada por Jose y publicada el 1-ene-2027. Contorno del recorte: `[[41,51],[547,51],[552,218],[864,218],[884,1496],[863,1549],[28,1549],[21,1496],[24,1060],[36,600]]`. El lavadero no es pulsable: no hay foto. |
 | `los-abrigos-granadilla` | Sin maqueta, con recorrido en vídeo (7 estancias). |
-| `casco-adeje-la-paz` | Sin maqueta, con las fotos reales (la ficha tiene también las decoradas). |
-| `cabo-blanco-arona`, `el-fraile-2hab`, `el-fraile-loft` | Sin maqueta, con fotos. Parecen llevar decoración virtual y la página lo dice; lo confirma Jose. |
+| `casco-adeje-la-paz` | Preparada y SIN publicar (rama `feat/por-dentro-pendientes`). Con las fotos reales (la ficha tiene también las decoradas). |
+| `cabo-blanco-arona`, `el-fraile-2hab`, `el-fraile-loft` | Preparadas y SIN publicar (misma rama). Llevan decoración virtual (confirmado por Jose, 2-ene-2027) y la página lo dice. |
