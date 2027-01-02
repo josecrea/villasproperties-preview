@@ -1,0 +1,55 @@
+{
+ "//": "Datos de «la vivienda por dentro», versión sin maqueta. Las cifras (precio, metros) NO van aquí: salen de properties-data.js. Lo escribe tools/preparar-por-dentro.js y se puede corregir a mano.",
+ "slug": "casco-adeje-la-paz",
+ "origen": "Fotos de la ficha, con la marca del portal restada. Sin boceto de la distribución: no lleva maqueta ni plano.",
+ "fuera": {
+  "dia": {
+   "base": "fuera-dia",
+   "ancho": 1500,
+   "alto": 1000,
+   "alt": "Terraza con suelo de baldosa y vistas al mar por encima de las casas"
+  }
+ },
+ "estancias": [
+  {
+   "id": "terraza",
+   "nombre": "Terraza",
+   "texto": "Terraza con vistas al mar.",
+   "foto": "foto-terraza.webp",
+   "fotoGrande": "foto-terraza-1500.webp",
+   "alt": "Terraza con suelo de baldosa y el mar al fondo, sobre las casas"
+  },
+  {
+   "id": "salon",
+   "nombre": "Salón",
+   "texto": "Salón con salida al exterior, tal como está hoy.",
+   "foto": "foto-salon.webp",
+   "fotoGrande": "foto-salon-1500.webp",
+   "alt": "Salón con sofá negro, puerta de cristal y ventana con cortina naranja"
+  },
+  {
+   "id": "cocina",
+   "nombre": "Cocina",
+   "texto": "Cocina en línea, abierta a la estancia.",
+   "foto": "foto-cocina.webp",
+   "fotoGrande": "foto-cocina-1500.webp",
+   "alt": "Cocina en línea de muebles blancos con lavadora y nevera"
+  },
+  {
+   "id": "dormitorio",
+   "nombre": "Dormitorio",
+   "texto": "Dormitorio con ventana y el baño al lado.",
+   "foto": "foto-dormitorio.webp",
+   "fotoGrande": "foto-dormitorio-1500.webp",
+   "alt": "Dormitorio con cama, sillón, espejo y el baño a la derecha"
+  },
+  {
+   "id": "bano",
+   "nombre": "Baño",
+   "texto": "Baño con ventana.",
+   "foto": "foto-bano.webp",
+   "fotoGrande": "foto-bano-1500.webp",
+   "alt": "Baño con lavabo, espejo, ventana e inodoro"
+  }
+ ]
+}

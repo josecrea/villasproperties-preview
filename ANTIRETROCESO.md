@@ -453,5 +453,7 @@ La escribe `tools/build-por-dentro.js` desde `properties-data.js` y `tools/por-d
 | El mapa va en el **pie** (orden de Jose, 01-01-2027), marca la **zona** (`coords`), dice «ubicación aproximada» y es un SVG propio, sin servidores de mapas | se publicaría la puerta del vendedor, o la página dependería de un tercero |
 | **La vivienda va siempre en vertical** (orden de Jose, 01-01-2027), con la terraza arriba, también en pantallas apaisadas | se tumbaría para llenar la pantalla, y Jose ya lo ha rechazado |
 | El mapa de la isla (`tools/mapa-zona.js`) va solo en «por dentro». En las fichas, solo el mapa de calles de «Ubicación» (orden de Jose, 02-01-2027) | se repetiría lo que Jose ya probó y descartó |
+| Sin boceto, la página va en versión «recorrido» (`tools/preparar-por-dentro.js`): ni maqueta ni plano deducidos de las fotos (02-01-2027) | se publicaría una distribución inventada |
+| Si la única foto de una estancia lleva decoración virtual, `decoracionVirtual: true` | se enseñaría como real un mobiliario que no está |
 
 Comprobación: `node tools/build-por-dentro.js --check && node tools/build-fichas.js --check`.

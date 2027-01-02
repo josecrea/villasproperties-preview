@@ -1,0 +1,56 @@
+{
+ "//": "Datos de «la vivienda por dentro», versión sin maqueta. Las cifras (precio, metros) NO van aquí: salen de properties-data.js. Lo escribe tools/preparar-por-dentro.js y se puede corregir a mano.",
+ "slug": "el-fraile-2hab",
+ "origen": "Fotos de la ficha, con la marca del portal restada. Sin boceto de la distribución: no lleva maqueta ni plano.",
+ "decoracionVirtual": true,
+ "fuera": {
+  "dia": {
+   "base": "fuera-dia",
+   "ancho": 1500,
+   "alto": 1126,
+   "alt": "Fachada del edificio en tonos teja, con balcón en la planta alta"
+  }
+ },
+ "estancias": [
+  {
+   "id": "salon",
+   "nombre": "Salón",
+   "texto": "Salón-comedor con la mesa junto al sofá.",
+   "foto": "foto-salon.webp",
+   "fotoGrande": "foto-salon-1500.webp",
+   "alt": "Salón comedor con mesa blanca, sillas naranjas y sofá negro"
+  },
+  {
+   "id": "cocina",
+   "nombre": "Cocina",
+   "texto": "Cocina integrada, con lavadora.",
+   "foto": "foto-cocina.webp",
+   "fotoGrande": "foto-cocina-1500.webp",
+   "alt": "Cocina de muebles blancos con lavadora y nevera"
+  },
+  {
+   "id": "dormitorio1",
+   "nombre": "Dormitorio principal",
+   "texto": "Con cama doble.",
+   "foto": "foto-dormitorio1.webp",
+   "fotoGrande": "foto-dormitorio1-1500.webp",
+   "alt": "Dormitorio con cama doble y apliques de pared"
+  },
+  {
+   "id": "dormitorio2",
+   "nombre": "Segundo dormitorio",
+   "texto": "El segundo dormitorio, con cama doble.",
+   "foto": "foto-dormitorio2.webp",
+   "fotoGrande": "foto-dormitorio2-1500.webp",
+   "alt": "Dormitorio con cama doble entre dos paredes claras"
+  },
+  {
+   "id": "bano",
+   "nombre": "Baño",
+   "texto": "Baño completo, con ducha.",
+   "foto": "foto-bano.webp",
+   "fotoGrande": "foto-bano-1500.webp",
+   "alt": "Baño de azulejo azul con ducha, inodoro y mueble de lavabo"
+  }
+ ]
+}

@@ -347,6 +347,32 @@ html[data-modo="plano"] .rotulos { opacity: 0; visibility: hidden; transition: o
 .estancia.entra img { animation: sube .5s var(--curva); }
 @keyframes sube { from { transform: translateY(14px); } to { transform: none; } }
 
+/* ── El recorrido (viviendas sin maqueta): las estancias, a toda la escena ── */
+
+.recorrido { overflow: hidden; background: var(--tinta-profunda); transition: opacity calc(var(--dur) * .6) ease; }
+html[data-vista="fuera"] .recorrido { opacity: 0; }
+.rec-foto, .rec-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.rec-video { visibility: hidden; }
+html[data-con-video] .rec-video { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .rec-foto.avanza { animation: rec-avanza 5.4s linear both; }
+  html[data-pausado] .rec-foto.avanza { animation-play-state: paused; }
+  @keyframes rec-avanza { from { transform: none; } to { transform: scale(1.08); } }
+}
+html[data-modo="recorrido"] .panel { max-height: calc(100dvh - 146px); }
+html[data-modo="recorrido"] .sala-volver { padding: 5px 18px; }
+html[data-modo="recorrido"] .detalle .pista { margin-bottom: 8px; }
+html[data-modo="recorrido"][data-vista="fuera"] .barra { opacity: 0; visibility: hidden; }
+html[data-modo="recorrido"] .barra button { min-width: 128px; }
+@media (min-width: 761px) {
+  html[data-modo="recorrido"] .escena::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(16, 20, 22, .55) 0, rgba(16, 20, 22, 0) 18%), linear-gradient(to top, rgba(16, 20, 22, .6) 0, rgba(16, 20, 22, 0) 20%);
+  }
+  html[data-modo="recorrido"] .marca { color: #fff; }
+  html[data-modo="recorrido"] .aviso { color: #fff; }
+}
+
 /* ── Barra de controles ─────────────────────────────────────── */
 
 .barra {
@@ -509,7 +535,7 @@ html[data-pie] .barra { opacity: 0; visibility: hidden; transition: opacity .25s
   .estancias::-webkit-scrollbar { display: none; }
   .estancias li { border: 0; flex: none; }
   .estancias button {
-    min-height: 48px; padding: 0 16px; gap: 8px; font-size: 1rem;
+    min-height: 48px; padding: 0 16px; gap: 8px; font-size: 1rem; align-items: center;
     border: 1px solid var(--linea); border-radius: 999px; background: var(--fondo);
   }
   .estancias button:hover, .estancias button.activa { padding-left: 16px; }
@@ -517,6 +543,11 @@ html[data-pie] .barra { opacity: 0; visibility: hidden; transition: opacity .25s
   .vistas { position: absolute; z-index: 4; left: 20px; top: calc(100dvh - 164px); margin: 0; }
   .todo-visto, .detalle { margin: 0; padding: 18px 20px 0; border: 0; }
   .aviso { position: static; width: auto; padding: 18px 20px 110px; }
+
+  /* Recorrido en móvil: la imagen entre el título y las estancias, de borde a borde. */
+  html[data-modo="recorrido"] .recorrido { background: none; }
+  .escena.recorrido::before, .escena.recorrido::after { display: none; }
+  .rec-foto, .rec-video { top: 158px; bottom: 176px; height: calc(100% - 334px); }
 
   .rotulo { padding: 3px 8px 3px 6px; gap: 5px; }
   .rotulo::before { width: 6px; height: 6px; }
