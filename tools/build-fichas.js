@@ -33,8 +33,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
-const ZONA = require('./mapa-zona.js');
 
 const RAIZ = path.join(__dirname, '..');
 const BASE = 'https://villasproperties.es';
@@ -64,23 +62,6 @@ const csp = (plantilla.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/)
 const sello = (plantilla.match(/site\.css\?v=(\d+)/) || [, ''])[1];
 const scripts = (plantilla.match(/<\/footer>\s*([\s\S]*?)<\/body>/) || [, ''])[1].trim();
 if (!csp || !sello || !scripts) { console.error('[fichas] property.html no tiene el formato esperado.'); process.exit(1); }
-
-/* «Dónde está»: la isla y el sur con la zona marcada, al pie de la ficha. Va fuera de <main>, así
-   que property.js no lo borra. Sin encabezado: la ficha ya tiene su sección «Ubicación». */
-const selloMapa = crypto.createHash('sha1').update(fs.readFileSync(path.join(RAIZ, 'mapa-zona.css'))).digest('hex').slice(0, 10);
-const donde = (p) => (!ZONA.hayMapa(p) ? '' : `<section class="donde" id="donde" aria-label="Dónde está la vivienda"><div class="wrap donde-in">
-  <div class="donde-texto">
-    <p class="donde-marca"><img src="assets/brand/logo-disc.webp" width="72" height="72" loading="lazy" alt=""><span>Villa’s Properties</span></p>
-    <p class="donde-titulo">Dónde está</p>
-    <p class="donde-zona">${E(p.zone)}, ${E(p.town)}. Sur de Tenerife.</p>
-    <p class="donde-nota">Ubicación aproximada: la zona, no el portal.</p>
-    <p><a href="${ZONA.enlaceMaps(p)}" target="_blank" rel="noopener">Ver la zona en Google Maps</a></p>
-    <p class="donde-nota">Contorno © OpenStreetMap</p>
-  </div>
-  ${ZONA.mapas(p)}
-</div></section>
-
-`);
 
 /* Landings que existen: municipio (zoneKey) y zona (zoneId). */
 const landingMuni = { adeje: 'comprar-casa-adeje', arona: 'comprar-casa-arona',
@@ -170,7 +151,7 @@ const ficha = (p) => {
 <title>${E(t)}</title>
 <link rel="icon" type="image/webp" href="assets/brand/logo-placeholder.webp">
 <link rel="stylesheet" href="site.css?v=${sello}">
-${ZONA.hayMapa(p) ? `<link rel="stylesheet" href="mapa-zona.css?h=${selloMapa}">\n` : ''}${csp}
+${csp}
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- fichas:start (generado por tools/build-fichas.js desde properties-data.js: no editar a mano) -->
 <meta name="description" content="${E(d)}">
@@ -247,7 +228,7 @@ ${otras.map((o) => `      <li><a href="${archivo(o)}">${E(o.titleShort)} · ${eu
   </div></div></section>
 </main>
 
-${donde(p)}<footer class="footer"></footer>
+<footer class="footer"></footer>
 <script>window.VP_FICHA_REF=${JSON.stringify(p.slug)};</script>
 ${scripts}
 </body>
