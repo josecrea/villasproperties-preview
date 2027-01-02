@@ -137,7 +137,7 @@ const PAGES = {
 
   'post-segunda-residencia-costa-adeje.html': {
     title: 'Segunda residencia en Costa Adeje (2026): zonas, costes y trámites para belgas, neerlandeses y alemanes',
-    desc: 'Para belgas, neerlandeses y alemanes que buscan una casa propia en Costa Adeje para pasar temporadas, no para invertir: qué zona de Adeje según el presupuesto, qué mirar antes de ofertar, cuánto cuesta comprarla y mantenerla, y el trámite de NIE, apostilla y fiscalidad en su país. Con un ejemplo real sobre un apartamento de 395.000 €.',
+    desc: 'Para belgas, neerlandeses y alemanes que buscan una casa propia en Costa Adeje para pasar temporadas, no para invertir: qué zona de Adeje según el presupuesto, qué mirar antes de ofertar, cuánto cuesta comprarla y mantenerla, y el trámite de NIE, apostilla y fiscalidad en su país. Con un ejemplo real sobre un apartamento de 385.000 €.',
     priority: '0.8', published: '2026-10-09', category: 'Guía',
     /* Sin type:'article': el Article (firmado por Valeria) y el FAQPage ya van en el post. */
   },

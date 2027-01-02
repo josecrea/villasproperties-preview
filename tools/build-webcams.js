@@ -198,19 +198,22 @@ const LISTADO = { nl: 'woningen.html', de: 'immobilien.html', fr: 'biens.html', 
 // Viviendas en venta. En nl/de/fr/it salen del listado ya traducido de ese idioma (misma foto,
 // título y precio que allí); en es y en, de properties-data.js, con enlace a la ficha en español.
 function viviendas(lang) {
+  const w = {};
+  require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'properties-data.js'), 'utf8'), { window: w });
+  const enVenta = w.VP_PROPERTIES.filter((p) => p.status === 'En venta');
   if (LISTADO[lang]) {
+    // El listado enseña también las reservadas, con su etiqueta; aquí solo van las que se pueden comprar.
+    const refs = new Set(enVenta.map((p) => String(p.ref)));
     const h = fs.readFileSync(path.join(ROOT, lang, LISTADO[lang]), 'utf8');
     const arts = h.match(/<article class="property vl-item"[\s\S]*?<\/article>/g) || [];
     if (!arts.length) throw new Error(`[webcams] ${lang}: ${LISTADO[lang]} no tiene viviendas`);
-    return arts.map((a) => {
+    return arts.filter((a) => refs.has((a.match(/ data-ref="([^"]+)"/) || [])[1])).map((a) => {
       const g = (re) => { const m = a.match(re); if (!m) throw new Error(`[webcams] ${lang}: tarjeta sin ${re}`); return m[1]; };
       return { href: `${LISTADO[lang]}?${utm(lang)}#${g(/ id="([^"]+)"/)}`, img: g(/<img src="([^"]+)"/), titulo: g(/<h3>([\s\S]*?)<\/h3>/), zona: g(/<div class="meta">([\s\S]*?)<\/div>/), precio: g(/<div class="price">([\s\S]*?)<\/div>/) };
     });
   }
-  const w = {};
-  require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'properties-data.js'), 'utf8'), { window: w });
   const pre = lang === 'es' ? '' : '../';
-  return w.VP_PROPERTIES.filter((p) => p.status === 'En venta').map((p) => ({
+  return enVenta.map((p) => ({
     href: `${pre}vivienda-${p.slug}.html?${utm(lang)}`, hreflang: lang !== 'es', img: pre + p.images[0],
     titulo: p.title, zona: `${p.zone} · ${p.town}`, precio: `${p.price.toLocaleString('es-ES')} €`,
   }));
