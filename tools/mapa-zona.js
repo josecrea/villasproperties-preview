@@ -1,6 +1,6 @@
 /* mapa-zona.js — «Dónde está»: la isla entera y el sur ampliado, con la zona de la vivienda.
  *
- * Lo usan tools/build-por-dentro.js y tools/build-fichas.js. Sale de `coords`
+ * Lo usa tools/build-por-dentro.js. En las fichas no va (Jose, 02-01-2027). Sale de `coords`
  * (properties-data.js), que es la ZONA y no el portal, sobre la silueta real de
  * tools/tenerife-mapa.js. Es SVG en la propia página: no pide nada a servidores de mapas.
  * Localidades de referencia: OpenStreetMap (Nominatim), 01-01-2027.
