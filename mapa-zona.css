@@ -1,0 +1,29 @@
+/* «Dónde está», en el pie de cada ficha (vivienda-<slug>.html). Lo pinta tools/mapa-zona.js.
+   Hoja aparte para no cargar site.css en el resto de la web. */
+.donde { background: #dfe8e3; color: #20242a; }
+.donde-in {
+  display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr);
+  gap: clamp(24px, 4vw, 64px); align-items: center; padding-block: clamp(48px, 6vw, 84px);
+}
+.donde p { margin: 0; }
+.donde .donde-marca { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.donde-marca img { flex: none; border-radius: 50%; }
+.donde .donde-titulo { font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+.donde .donde-zona { margin: 10px 0 14px; font-size: 1.0625rem; }
+.donde-nota { font-size: .875rem; color: #575d66; }
+.donde a { display: inline-block; padding: 12px 0; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(32, 36, 42, .3); text-underline-offset: 5px; }
+.donde a:hover { text-decoration-color: currentColor; }
+.mapa { display: block; width: 100%; height: auto; }
+.mapa-sur { background: #cbd9d2; border-radius: 14px; }
+.mapa-isla { fill: #e6d9cb; }
+.mapa-ventana { fill: none; stroke: #575d66; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mapa-sitio { fill: #575d66; }
+.mapa-texto { fill: #20242a; font-size: 3.7px; font-weight: 500; }
+.mapa-zona { fill: #20242a; font-size: 4.7px; font-weight: 700; }
+.mapa-halo { fill: #3f5f54; fill-opacity: .28; stroke: #3f5f54; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mapa-aqui { fill: #3f5f54; }
+@media (max-width: 1100px) {
+  .donde-in { grid-template-columns: 1fr 1fr; }
+  .donde-texto { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) { .donde-in { grid-template-columns: 1fr; gap: 28px; } }

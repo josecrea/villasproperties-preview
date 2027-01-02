@@ -16,7 +16,7 @@
  *   · estancias, zonas, fotos, textos          → tools/por-dentro/<slug>.json
  *   · imágenes                                 → assets/por-dentro/<slug>/
  *   · mapa de la isla (en el pie)              → `coords` de properties-data.js (la ZONA, no el
- *     portal) sobre la silueta real de tools/tenerife-mapa.js. Sin coords no hay mapa.
+ *     portal) sobre la silueta real de la isla (tools/mapa-zona.js). Sin coords no hay mapa.
  *   · modelo 3D del vuelo de entrada (opcional) → sección «modelo» de ese mismo JSON, que
  *     escribe tools/plano-a-modelo.js a partir del plano 2D de la vivienda
  * En el JSON no va ninguna cifra de la vivienda: el plano es orientativo y sin escala,
@@ -42,7 +42,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const MAPA = require('./tenerife-mapa.js');
+const ZONA = require('./mapa-zona.js');
 
 const RAIZ = path.join(__dirname, '..');
 const BASE = 'https://villasproperties.es';
@@ -93,58 +93,20 @@ function validar(slug, d) {
   });
 }
 
-/* ---------- El pie: dónde está ----------
- * La isla entera y el sur ampliado con el mismo contorno, como SVG en la propia página: no pide
- * nada a servidores de mapas. Referencias: OpenStreetMap (Nominatim), 01-01-2027. */
-const ISLA = [ // nombre, lat, lon, desplazamiento del texto, anclaje
-  ['Santa Cruz', 28.4672, -16.2508, -2, 1.2, 'end'],
-  ['Puerto de la Cruz', 28.4159, -16.5533, 0, 5, 'middle'],
-  ['Teide', 28.2727, -16.6423, 0, -2.6, 'middle'],
-];
-const SUR = [
-  ['Adeje', 28.1219, -16.7242, 2.4, 1.2, 'start'],
-  ['Los Cristianos', 28.0526, -16.717, 0, 5.4, 'middle'],
-  ['El Médano', 28.0462, -16.5382, 4, -2.6, 'end'],
-  ['Aeropuerto Sur', 28.0461, -16.572, 0, 5.4, 'middle'],
-];
-const VENTANA = { x: 15, y: 63, w: 35, h: 21 }; // trozo de la silueta que se amplía
-const ESCALA = 100 / VENTANA.w;
-const n2 = (v) => Number(v.toFixed(2));
-
+/* ---------- El pie: dónde está (los mapas, en tools/mapa-zona.js) ---------- */
 function pie(p) {
   const marca = `<p class="pie-marca"><img src="../assets/brand/logo-disc.webp" width="72" height="72" loading="lazy" alt=""><span>Villa’s Properties</span></p>`;
-  if (!Array.isArray(p.coords) || p.coords.length !== 2) return `<footer class="pie" id="donde">${marca}</footer>`;
-  const enSur = (lat, lon) => { const [x, y] = MAPA.punto(lat, lon); return [n2((x - VENTANA.x) * ESCALA), n2((y - VENTANA.y) * ESCALA)]; };
-  const [ix, iy] = MAPA.punto(...p.coords);
-  const [sx, sy] = enSur(...p.coords);
-  const alto = n2(VENTANA.h * ESCALA);
-  if (sx < 4 || sx > 96 || sy < 8 || sy > alto - 4) fallo(p.slug, 'sus coords quedan fuera del sur ampliado: cambia VENTANA en build-por-dentro.js');
-  const sitio = ([nombre, lat, lon, dx, dy, ancla], f) => {
-    const [x, y] = f(lat, lon);
-    return `<circle class="mapa-sitio" cx="${x}" cy="${y}" r=".8"/><text class="mapa-texto" x="${n2(x + dx)}" y="${n2(y + dy)}" text-anchor="${ancla}">${E(nombre)}</text>`;
-  };
-  const aqui = (x, y, r) => `<circle class="mapa-halo" cx="${x}" cy="${y}" r="${r}"/><circle class="mapa-aqui" cx="${x}" cy="${y}" r="1.7"/>`;
+  if (!ZONA.hayMapa(p)) return `<footer class="pie" id="donde">${marca}</footer>`;
   return `<footer class="pie" id="donde" aria-labelledby="titulo-donde">
   <div class="pie-texto">
     ${marca}
     <h2 id="titulo-donde">Dónde está</h2>
     <p class="pie-zona">${E(p.zone)}, ${E(p.town)}. Sur de Tenerife.</p>
     <p class="pie-nota">Ubicación aproximada: la zona, no el portal.</p>
-    <p><a class="enlace" href="https://www.google.com/maps/@${p.coords[0]},${p.coords[1]},15z" target="_blank" rel="noopener">Ver la zona en Google Maps</a></p>
+    <p><a class="enlace" href="${ZONA.enlaceMaps(p)}" target="_blank" rel="noopener">Ver la zona en Google Maps</a></p>
     <p class="pie-nota">Contorno © OpenStreetMap</p>
   </div>
-  <svg class="mapa" viewBox="0 0 100 ${VENTANA.y + VENTANA.h + 1}" role="img" aria-label="Mapa de Tenerife: la vivienda está en ${E(p.zone)}, en el sur de la isla.">
-    <path class="mapa-isla" d="${MAPA.SILUETA}"/>
-    <rect class="mapa-ventana" x="${VENTANA.x}" y="${VENTANA.y}" width="${VENTANA.w}" height="${VENTANA.h}" rx="1.2"/>
-    ${ISLA.map((r) => sitio(r, MAPA.punto)).join('\n    ')}
-    ${aqui(ix, iy, 3.2)}
-  </svg>
-  <svg class="mapa mapa-sur" viewBox="0 0 100 ${alto}" role="img" aria-label="El sur de Tenerife ampliado, con ${E(p.zone)} marcado.">
-    <path class="mapa-isla" transform="translate(${n2(-VENTANA.x * ESCALA)} ${n2(-VENTANA.y * ESCALA)}) scale(${n2(ESCALA)})" d="${MAPA.SILUETA}"/>
-    ${SUR.map((r) => sitio(r, enSur)).join('\n    ')}
-    ${aqui(sx, sy, 5)}
-    <text class="mapa-zona" x="${sx < 30 ? n2(sx - 4) : sx}" y="${n2(sy - 7)}" text-anchor="${sx < 30 ? 'start' : 'middle'}">${E(p.zone)}</text>
-  </svg>
+  ${ZONA.mapas(p)}
 </footer>`;
 }
 

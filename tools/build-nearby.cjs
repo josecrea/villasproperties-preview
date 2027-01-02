@@ -178,6 +178,6 @@ async function serviciosDe(coords) {
    aproximadas y así se indican en la ficha.
    Datos © colaboradores de OpenStreetMap (ODbL). */\n`;
   fs.writeFileSync(path.join(RAIZ, 'nearby-data.js'),
-    `${cabecera}window.VP_NEARBY = ${JSON.stringify(salida, null, 1)};\n`, 'utf8');
+    `${cabecera}window.VP_NEARBY = ${JSON.stringify(salida, null, 1)};\nwindow.VP_NEARBY_FECHA = '${new Date().toISOString().slice(0, 10)}';\n`, 'utf8');
   console.log('\nnearby-data.js escrito');
 })().catch((e) => { console.error('ERROR:', e.message); process.exit(1); });
