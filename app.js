@@ -120,7 +120,7 @@
   const headerIn=$('.headerin');
   if(headerIn && !$('#menuToggle')){
     const menu=document.createElement('button'); menu.id='menuToggle'; menu.type='button'; menu.className='menu-toggle'; menu.textContent='Menu';
-    const config=$('#mobileAdmin'); headerIn.insertBefore(menu,config||null);
+    headerIn.appendChild(menu);
     /* atelier:villas-idiomas: igual que shell.js, el menú móvil pisaba todo
        con rutas/textos fijos en es. Mismo criterio: por defecto (es) idéntico
        a antes; en la isla nl/fr/it, rutas con '../' y textos localizados. */
