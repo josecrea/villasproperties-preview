@@ -34,7 +34,7 @@ T = {
         "desc": "Wohnungen und Lofts zum Kauf im Süden Teneriffas, mit allen Angaben auf Deutsch: Flächen, Energieklasse, Nebenkosten und Lage.",
         "eye": "ZU VERKAUFEN · TENERIFFA SÜD", "h1": "Unsere Immobilien.",
         "lede": "Alle Angaben auf Deutsch. Besichtigung vor Ort oder per Video; Ihre Fragen beantworten wir schriftlich auf Deutsch, per WhatsApp oder E-Mail.",
-        "lista": "Objekte", "tag": "Zu verkaufen", "hab": "Schlafzimmer", "ban": ("Bad", "Bäder"), "sup": "bebaut",
+        "lista": "Objekte", "tag": "Zu verkaufen", "reservado": "Reserviert", "hab": "Schlafzimmer", "ban": ("Bad", "Bäder"), "sup": "bebaut",
         "wa": "Per WhatsApp anfragen", "idealista": "Auf Idealista ansehen ↗", "fotos": "Alle Fotos (Seite auf Spanisch) ↗",
         "msg": "Hallo, ich interessiere mich für „{t}“ ({p}), Ref. {r}.",
         "guia": "Käuferleitfaden: 10 Fragen mit Zahlen →", "foreign": "diese Seite ist auf Spanisch",
@@ -46,7 +46,7 @@ T = {
         "desc": "Appartementen en lofts te koop in het zuiden van Tenerife, met alle gegevens in het Nederlands: oppervlakte, energielabel, kosten en ligging.",
         "eye": "TE KOOP · TENERIFE ZUID", "h1": "Onze woningen.",
         "lede": "Alle gegevens in het Nederlands. Bezichtiging ter plaatse of per video; uw vragen beantwoorden wij schriftelijk in het Nederlands, via WhatsApp of e-mail.",
-        "lista": "Woningen", "tag": "Te koop", "hab": "slaapkamers", "ban": ("badkamer", "badkamers"), "sup": "bebouwd",
+        "lista": "Woningen", "tag": "Te koop", "reservado": "Gereserveerd", "hab": "slaapkamers", "ban": ("badkamer", "badkamers"), "sup": "bebouwd",
         "wa": "Vraag via WhatsApp", "idealista": "Bekijk op Idealista ↗", "fotos": "Alle foto's (pagina in het Spaans) ↗",
         "msg": "Hallo, ik heb interesse in “{t}” ({p}), ref. {r}.",
         "guia": "Gids voor de koper: 10 vragen met cijfers →", "foreign": "deze pagina is in het Spaans",
@@ -58,7 +58,7 @@ T = {
         "desc": "Appartamenti e loft in vendita nel sud di Tenerife, con tutti i dati in italiano: superfici, classe energetica, spese e posizione.",
         "eye": "IN VENDITA · TENERIFE SUD", "h1": "Case in vendita nel sud di Tenerife",
         "lede": "Tutti i dati in italiano. Visita sul posto o in video; rispondiamo alle sue domande per iscritto in italiano, via WhatsApp o e-mail.",
-        "lista": "Immobili", "tag": "In vendita", "hab": "camere", "ban": ("bagno", "bagni"), "sup": "costruiti",
+        "lista": "Immobili", "tag": "In vendita", "reservado": "Riservato", "hab": "camere", "ban": ("bagno", "bagni"), "sup": "costruiti",
         "wa": "Chieda via WhatsApp", "idealista": "Veda su Idealista ↗", "fotos": "Tutte le foto (pagina in spagnolo) ↗",
         "msg": "Buongiorno, mi interessa «{t}» ({p}), rif. {r}.",
         "guia": "Guida per l'acquirente: 10 domande con i numeri →", "foreign": "questa pagina è in spagnolo",
@@ -70,7 +70,7 @@ T = {
         "desc": "Appartements et lofts à vendre dans le sud de Tenerife, avec toutes les informations en français : surfaces, classe énergétique, charges et emplacement.",
         "eye": "À VENDRE · TENERIFE SUD", "h1": "Nos biens.",
         "lede": "Toutes les informations en français. Visite sur place ou en vidéo ; nous répondons à vos questions par écrit en français, par WhatsApp ou e-mail.",
-        "lista": "Biens", "tag": "À vendre", "hab": "chambres", "ban": ("salle de bain", "salles de bain"), "sup": "construits",
+        "lista": "Biens", "tag": "À vendre", "reservado": "Réservé", "hab": "chambres", "ban": ("salle de bain", "salles de bain"), "sup": "construits",
         "wa": "Demander par WhatsApp", "idealista": "Voir sur Idealista ↗", "fotos": "Toutes les photos (page en espagnol) ↗",
         "msg": "Bonjour, je suis intéressé(e) par « {t} » ({p}), réf. {r}.",
         "guia": "Guide de l'acheteur : 10 questions avec les chiffres →", "foreign": "cette page est en espagnol",
@@ -120,6 +120,7 @@ def leer_fichas():
             "slug": campo("slug"), "url": campo("url"), "town": campo("town"), "zone": campo("zone"),
             "price": campo("price", r"(\d+)"), "beds": campo("beds", r"(\d+)"),
             "baths": campo("baths", r"(\d+)"), "built": campo("built", r"(\d+)"),
+            "status": campo("status"),
         }
     return fichas
 
@@ -162,7 +163,7 @@ def articulo(i, ref, ficha, texto, parrafos, lang):
     return (
         f'<article class="property vl-item" id="{e(ficha["slug"])}" data-ref="{e(ref)}">'
         f'<div class="vl-fotos">{fotos}</div><div>'
-        f'<div class="vl-num">{i + 1:02d} · {e(t["tag"])}</div><h3>{e(titulo)}</h3>'
+        f'<div class="vl-num">{i + 1:02d} · {e(t["tag"] if ficha["status"] == "En venta" else t["reservado"])}</div><h3>{e(titulo)}</h3>'
         f'<div class="meta">{e(ficha["zone"])} · {e(ficha["town"])} · Tenerife</div>'
         f'<div class="price">{pvp}</div><div class="vl-datos">{datos}</div>'
         + "".join(f'<p class="vl-txt">{e(p)}</p>' for p in parrafos[:1])

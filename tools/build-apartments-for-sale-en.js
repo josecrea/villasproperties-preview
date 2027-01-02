@@ -82,7 +82,7 @@ const DESC = `Apartments, penthouses and lofts for sale in South Tenerife, from 
 const FAQ = [
   [
     'What kind of homes do you have for sale?',
-    `Apartments, a penthouse and lofts in Costa Adeje, Adeje town, Arona, Las Chafiras and Los Abrigos, from ${miles(minimo)} € to ${miles(maximo)} €. Each price, size and bedroom count is in the list above.`,
+    `Apartments, a penthouse and lofts in Costa Adeje, ${INMUEBLES.some((p) => p.slug === 'casco-adeje-la-paz') ? 'Adeje town, ' : ''}Arona, Las Chafiras and Los Abrigos, from ${miles(minimo)} € to ${miles(maximo)} €. Each price, size and bedroom count is in the list above.`,
   ],
   [
     'What do I pay on top of the price?',
@@ -218,7 +218,7 @@ const AREAS = (() => {
   const bloques = [];
   if (listados([tor, casco]).length) {
     bloques.push(`<div class="vfs-area"><h3>Costa Adeje and Adeje</h3>
-        <p>${listados([tor, casco]).map((p) => `${E(p.zone)} (${euros(p.price)})`).join(' and ')} are on our books. Across the municipality, the average asking price is 4.756&nbsp;€/m² against 4.304&nbsp;€/m² signed at the notary.</p>
+        <p>${listados([tor, casco]).map((p) => `${E(p.zone)} (${euros(p.price)})`).join(' and ')} ${listados([tor, casco]).length === 1 ? 'is' : 'are'} on our books. Across the municipality, the average asking price is 4.756&nbsp;€/m² against 4.304&nbsp;€/m² signed at the notary.</p>
         <p><a href="buy-house-adeje.html">Buying a house in Adeje: prices by zone →</a></p></div>`);
   }
   if (listados([cabo, ...fraile]).length) {
