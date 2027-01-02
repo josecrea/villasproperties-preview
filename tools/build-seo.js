@@ -44,6 +44,17 @@ if (!PUBLISH && !process.argv.includes('--si-desindexar')) {
 }
 const TODAY = '2026-08-18';
 
+/* Fecha de cada página en el sitemap: la de su último commit. Con la misma fecha fija para todas,
+   Google deja de fiarse de <lastmod> y no vuelve a leer lo que cambia (el 28-12-2026 llevaba nueve
+   meses sin descargar el sitemap y 47 de 119 páginas ni las conocía). */
+function fechaDe(f) {
+  try {
+    const d = require('child_process')
+      .execFileSync('git', ['log', '-1', '--format=%cs', '--', f], { cwd: ROOT, encoding: 'utf8' }).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : TODAY;
+  } catch (e) { return TODAY; }
+}
+
 const ORG = {
   name: "Villa's Properties",
   legalName: 'VILLVERG SL',
@@ -375,7 +386,7 @@ const urls = files
     && !(esFicha(f) && /<meta name="robots" content="noindex/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))))
   .map((f) => `  <url>
     <loc>${BASE}${f === 'index.html' ? '' : f}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${fechaDe(f)}</lastmod>
     <priority>${esFicha(f) ? '0.8' : (PAGES[f] || {}).priority || '0.5'}</priority>
   </url>`).join('\n');
 /* Páginas de idioma (tools/i18n). Viven en subcarpetas y este script no las reescribe,
@@ -384,7 +395,7 @@ const langUrls = langFiles
   .filter((f) => !/<meta[^>]+name="robots"[^>]+noindex/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')))
   .map((f) => `  <url>
     <loc>${BASE}${f}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${fechaDe(f)}</lastmod>
     <priority>${LANG_PRIORITY}</priority>
   </url>`).join('\n');
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),

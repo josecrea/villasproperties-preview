@@ -56,7 +56,7 @@
     nl: { ...EN_TODAS, 'properties.html': 'woningen.html' },
     fr: { ...EN_TODAS, 'properties.html': 'biens.html' },
     de: { ...EN_TODAS, 'properties.html': 'immobilien.html' },
-    en: { ...EN_TODAS },
+    en: { ...EN_TODAS, 'apartments-for-sale-tenerife.html': 'apartments-for-sale-tenerife.html' },
   }[LANG] || {};
   /* Devuelve ` href="…"` (+ la marca de «está en español» si sale de la isla). */
   const enlace = (href) => (PROPIAS[href]
@@ -72,6 +72,8 @@
     ['finance.html', T.finance],
     ['insights.html', T.news],
   ];
+  /* Solo en inglés: la página «Apartments for sale in Tenerife» (en/apartments-for-sale-tenerife.html). */
+  if (LANG === 'en') NAV.push(['apartments-for-sale-tenerife.html', 'For sale']);
 
   const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   /* Un artículo del blog vive bajo Insights a efectos de navegación. */
@@ -127,9 +129,9 @@
             <div class="wordmark"><span>VILLA’S&nbsp;PROPERTIES</span></div>
             <div class="brand-sub">${T.claim}</div>
           </div>
-          <div><div class="eye">${T.explore}</div><p><a${enlace('properties.html')}>${T.properties}</a><br><a${enlace('sell.html')}>${T.sell}</a><br><a${enlace('buy.html')}>${T.buy}</a><br><a${enlace('finance.html')}>${T.finance}</a><br><a${enlace('invest.html')}>Invest</a><br><a${enlace('valuation.html')}>${T.advisor}</a></p></div>
+          <div><div class="eye">${T.explore}</div><p><a${enlace('properties.html')}>${T.properties}</a><br><a${enlace('sell.html')}>${T.sell}</a><br><a${enlace('buy.html')}>${T.buy}</a><br><a${enlace('finance.html')}>${T.finance}</a><br><a${enlace('invest.html')}>Invest</a><br>${LANG === 'en' ? `<a${enlace('apartments-for-sale-tenerife.html')}>Apartments for sale</a><br>` : ''}<a${enlace('valuation.html')}>${T.advisor}</a></p></div>
           <div><div class="eye">${T.intelligenceEye}</div><p><a${enlace('intelligence.html')}>ACM &amp; Market Impact</a><br><a${enlace('insights.html')}>Insights / Blog</a><br><a${enlace('advisory.html')}>Advisory</a><br><a${enlace('case-studies.html')}>Case Studies</a></p></div>
-          <div><div class="eye">${T.follow}</div><p><a href="https://villasproperties.es/website/social/instagram" target="_blank" rel="noopener">Instagram</a><br><a href="https://villasproperties.es/website/social/facebook" target="_blank" rel="noopener">Facebook</a><br><a href="https://villasproperties.es/website/social/tiktok" target="_blank" rel="noopener">TikTok</a><br><a href="https://villasproperties.es/website/social/youtube" target="_blank" rel="noopener">YouTube</a></p></div>
+          <div><div class="eye">${T.follow}</div><p><a href="https://www.instagram.com/villasproperties.es/" target="_blank" rel="noopener">Instagram</a><br><a href="https://www.facebook.com/profile.php?id=61585337251095" target="_blank" rel="noopener">Facebook</a><br><a href="https://www.tiktok.com/@villasproperties.es" target="_blank" rel="noopener">TikTok</a><br><a href="https://www.youtube.com/@Villasproperties" target="_blank" rel="noopener">YouTube</a></p></div>
         </div>
         <div class="footer-bottom">
           <span>© <span id="year">2026</span> Villa's Properties hecho con Amor · <a${enlace('privacy.html')} style="text-decoration:underline">${T.privacy}</a> · <a${enlace('aviso-legal.html')} style="text-decoration:underline">${T.legal}</a></span>

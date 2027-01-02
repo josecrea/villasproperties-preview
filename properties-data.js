@@ -11,7 +11,8 @@
    tal en el dataset de idealista (Cabo Blanco), se usa la microzona colindante
    más representativa (Cho - Guaza).
    `coords` es la ZONA, no el portal exacto: en una ficha pública no se publica
-   la puerta del vendedor. */
+   la puerta del vendedor. Compruébala en el mapa de la ficha al dar de alta una vivienda:
+   el 01-01-2027 cuatro estaban a 2-5 km de su barrio y se pasaron a su centro en OpenStreetMap. */
 window.VP_PROPERTIES = [
   {
     ref: '111258127',
@@ -26,9 +27,9 @@ window.VP_PROPERTIES = [
     status: 'En venta',
     strategy: 'Vivienda / segunda residencia',
     price: 395000,
-    pricePerM2: 4489,
-    built: 88,
-    useful: 74,
+    pricePerM2: 3559,
+    built: 111,
+    useful: 88,
     beds: 2,
     baths: 1,
     floor: 'Bajo interior',
@@ -38,13 +39,13 @@ window.VP_PROPERTIES = [
     condition: 'Segunda mano · buen estado',
     community: 86,
     energy: 'Pendiente de etiqueta',
-    features: ['Terraza de 15 m²', 'Armarios empotrados', 'Adaptado a movilidad reducida', 'Sin calefacción'],
+    features: ['Terraza de 36 m²', 'Armarios empotrados', 'Adaptado a movilidad reducida', 'Sin calefacción'],
     equipment: ['Aire acondicionado', 'Piscina', 'Jardín'],
     highlight: 'Residencial La Pineda, una de las zonas más cotizadas del sur.',
     description: [
-      'Apartamento totalmente reformado en Costa Adeje con terraza de 15 m² y vistas a la piscina, ubicado en el conocido residencial La Pineda, una zona muy demandada tanto por su ubicación como por su entorno.',
+      'Apartamento totalmente reformado en Costa Adeje con terraza de 36 m² y vistas a la piscina, ubicado en el conocido residencial La Pineda, una zona muy demandada tanto por su ubicación como por su entorno.',
       'La vivienda ha sido totalmente reformada y ofrece una distribución muy cómoda y funcional: 2 habitaciones, 1 baño, una amplia cocina y un gran salón-comedor con muy buena sensación de espacio y luminosidad.',
-      'Uno de sus grandes atractivos es la terraza de 15 m² con vistas a la piscina, perfecta para disfrutar del clima de la zona o crear un espacio exterior para comer y descansar.',
+      'Uno de sus grandes atractivos es la terraza de 36 m² con vistas a la piscina, perfecta para disfrutar del clima de la zona o crear un espacio exterior para comer y descansar.',
       'Excelente oportunidad como vivienda habitual, segunda residencia o inversión en una de las zonas más cotizadas del sur de Tenerife.',
     ],
     coords: [28.0817, -16.735],
@@ -171,7 +172,7 @@ window.VP_PROPERTIES = [
       'Uno de sus grandes atractivos es el balcón de 12 m², ideal para disfrutar de un espacio exterior cómodo. Además, la propiedad incluye plaza de garaje, trastero y cuarto lavadero en la azotea comunitaria: tres extras que suman valor real.',
       'Ubicado en Cabo Blanco, una zona cada vez más demandada por su conexión, servicios y comodidad. Una propiedad con fundamento, recorrido y buena salida comercial.',
     ],
-    coords: [28.0575, -16.648],
+    coords: [28.0712, -16.6713],
     photos: 8,
     url: 'https://www.idealista.com/pro/villas-properties/inmueble/111230958/',
   },
@@ -209,7 +210,7 @@ window.VP_PROPERTIES = [
       'Destaca por su entrada de luz natural, amplitud y distribución práctica: está en condiciones de entrar a vivir, con una sencilla actualización estética si se desea modernizar.',
       'Situado en Los Abrigos, localidad costera del sur, próximo a comercios, restaurantes y al paseo marítimo, con buenas conexiones con El Médano, San Isidro y el aeropuerto Tenerife Sur.',
     ],
-    coords: [28.0203, -16.5722],
+    coords: [28.0292, -16.5908],
     photos: 11,
     url: 'https://www.idealista.com/pro/villas-properties/inmueble/112230501/',
   },
@@ -285,7 +286,7 @@ window.VP_PROPERTIES = [
       'Al estar en planta baja, resulta especialmente cómodo para quienes buscan evitar escaleras o desean una vivienda de fácil acceso.',
       'Una oportunidad interesante para primera vivienda, inversión para alquiler o como propiedad práctica en el sur de Tenerife.',
     ],
-    coords: [28.0355, -16.6205],
+    coords: [28.0122, -16.6687],
     photos: 6,
     url: 'https://www.idealista.com/pro/villas-properties/inmueble/111928810/',
   },
@@ -323,7 +324,7 @@ window.VP_PROPERTIES = [
       'Está en planta baja, una opción cómoda para el día a día, sin escaleras. Su distribución tipo loft la convierte en una vivienda moderna, sencilla de mantener y muy práctica.',
       'Con servicios cercanos —supermercados, comercios, transporte público, colegios y restauración— y a pocos minutos de Las Galletas, Costa del Silencio y Los Cristianos.',
     ],
-    coords: [28.0355, -16.6205],
+    coords: [28.0122, -16.6687],
     photos: 5,
     /* SIN url a idealista: el anuncio 111734875 da 404 desde el 12-oct-2026. No se ha
        vendido — Jose retiró la promoción porque el plan de idealista no da para más

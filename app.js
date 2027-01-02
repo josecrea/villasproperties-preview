@@ -139,7 +139,7 @@
     const drawer=document.createElement('div'); drawer.id='mobileDrawer'; /* Destinos: los decide shell.js (window.VP_ENLACE), que sabe qué páginas existen
        traducidas; así el menú móvil no manda al español lo que la cabecera ya no manda. */
     const mdA=(h)=>window.VP_ENLACE?window.VP_ENLACE(h):` href="${mdBase}${h}"${mdOut}`;
-    drawer.innerHTML=`<nav><a${mdA('properties.html')}>${mdT.properties}</a><a${mdA('sell.html')}>${mdT.sell}</a><a${mdA('buy.html')}>${mdT.buy}</a><a${mdA('finance.html')}>${mdT.finance}</a><a${mdA('insights.html')}>${mdT.news}</a><a${mdA('valuation.html')}>${mdT.advisor}</a><a href="contact.html">${mdT.talk}</a></nav>`;
+    drawer.innerHTML=`<nav><a${mdA('properties.html')}>${mdT.properties}</a><a${mdA('sell.html')}>${mdT.sell}</a><a${mdA('buy.html')}>${mdT.buy}</a><a${mdA('finance.html')}>${mdT.finance}</a><a${mdA('insights.html')}>${mdT.news}</a>${mdLang==='en'?`<a${mdA('apartments-for-sale-tenerife.html')}>For sale</a>`:''}<a${mdA('valuation.html')}>${mdT.advisor}</a><a href="contact.html">${mdT.talk}</a></nav>`;
     drawer.style.cssText='position:fixed;z-index:70;inset:76px 0 auto 0;background:#fbfaf7;color:#20242a;border-bottom:1px solid rgba(32,36,42,.16);padding:20px;transform:translateY(-140%);transition:transform .3s ease';
     const nav=drawer.querySelector('nav'); nav.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:0';
     [...nav.children].forEach(a=>a.style.cssText='padding:15px 8px;border-bottom:1px solid rgba(32,36,42,.12);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase');

@@ -10,11 +10,11 @@
 */
 window.VP_MARKET = {
   "meta": {
-    "updated": "2026-11-24",
+    "updated": "2026-12-24",
     "dates": {
-      "idealista": "sep 2026",
+      "idealista": "nov 2026",
       "fotocasa": "nov 2026",
-      "realadvisor": "oct 2026",
+      "realadvisor": "nov 2026",
       "catastro": "2025"
     },
     "region": "Tenerife Sur"
@@ -22,13 +22,13 @@ window.VP_MARKET = {
   "municipios": {
     "adeje": {
       "name": "Adeje",
-      "eurM2": 4763,
-      "var1a": 2,
-      "piso": 5171,
-      "casa": 5469,
+      "eurM2": 4779,
+      "var1a": 2.5,
+      "piso": 4424,
+      "casa": 4552,
       "fc": 4869,
-      "ra": 5318,
-      "notaria": 4403,
+      "ra": 4464,
+      "notaria": 4338,
       "catastro": 2545,
       "catastroCV": 1917,
       "zonas": [
@@ -60,9 +60,9 @@ window.VP_MARKET = {
         {
           "id": "costa-adeje",
           "label": "Costa Adeje",
-          "eurM2": 5263,
-          "mes": "sep 2026",
-          "var1a": 0.6
+          "eurM2": 5271,
+          "mes": "nov 2026",
+          "var1a": 1
         },
         {
           "id": "fanabe-alto",
@@ -77,9 +77,9 @@ window.VP_MARKET = {
         {
           "id": "callao-salvaje",
           "label": "Playa Paraíso",
-          "eurM2": 4228,
-          "mes": "sep 2026",
-          "var1a": -1.9
+          "eurM2": 4269,
+          "mes": "nov 2026",
+          "var1a": 1.1
         },
         {
           "id": "torviscas-centro-y-alto",
@@ -90,48 +90,91 @@ window.VP_MARKET = {
           "id": "casco-adeje",
           "label": "Casco urbano de Adeje",
           "eurM2": 3529,
-          "mes": "sep 2026",
-          "var1a": 9.6
+          "mes": "nov 2026",
+          "var1a": 8.6
         },
         {
           "id": "tijoco",
           "label": "Tijoco - La Quinta - Caucho",
-          "eurM2": 2872,
-          "mes": "sep 2026",
-          "var1a": 1.8
+          "eurM2": 2953,
+          "mes": "nov 2026",
+          "var1a": 6.3
         },
         {
           "id": "armenime",
           "label": "Armeñime",
-          "eurM2": 2529
+          "eurM2": 3145,
+          "mes": "nov 2026"
         }
       ]
     },
     "arona": {
       "name": "Arona",
-      "eurM2": 4071,
-      "var1a": 2.4,
-      "piso": 4211,
-      "casa": 3400,
+      "eurM2": 4104,
+      "var1a": 1.1,
+      "piso": 3653,
+      "casa": 2809,
       "fc": 4266,
-      "ra": 4131,
-      "notaria": 3108,
+      "ra": 3523,
+      "notaria": 3165,
       "catastro": 2020,
       "catastroCV": 3441,
       "zonas": [
         {
           "id": "cabo-blanco",
           "label": "Cabo Blanco",
-          "eurM2": 2692,
-          "mes": "sep 2026",
-          "var1a": 13.9
+          "eurM2": 2520,
+          "mes": "nov 2026",
+          "var1a": 0.8
         },
         {
           "id": "chayofa",
           "label": "Chayofa",
-          "eurM2": 3197,
-          "mes": "sep 2026",
-          "var1a": -5.2
+          "eurM2": 3125,
+          "mes": "nov 2026",
+          "var1a": -6
+        },
+        {
+          "id": "costa-silencio",
+          "label": "Costa del Silencio-Las Galletas",
+          "eurM2": 3485,
+          "mes": "nov 2026",
+          "var1a": 3
+        },
+        {
+          "id": "el-fraile",
+          "label": "El Fraile",
+          "eurM2": 2628,
+          "mes": "nov 2026",
+          "var1a": 3.4
+        },
+        {
+          "id": "las-rosas",
+          "label": "Las Rosas",
+          "eurM2": 3051,
+          "mes": "nov 2026",
+          "var1a": 9.5
+        },
+        {
+          "id": "los-cristianos",
+          "label": "Los Cristianos",
+          "eurM2": 4809,
+          "mes": "nov 2026",
+          "var1a": -0.9
+        },
+        {
+          "id": "palm-mar",
+          "label": "Palm Mar",
+          "eurM2": 4137,
+          "mes": "nov 2026",
+          "var1a": 8.1
+        },
+        {
+          "id": "las-americas",
+          "label": "Playa de las Américas",
+          "eurM2": 5926,
+          "mes": "nov 2026",
+          "var1a": -5
         },
         {
           "id": "cho-guaza",
@@ -139,48 +182,6 @@ window.VP_MARKET = {
           "eurM2": 2854,
           "mes": "sep 2026",
           "var1a": 5.2
-        },
-        {
-          "id": "costa-silencio",
-          "label": "Costa del Silencio-Las Galletas",
-          "eurM2": 3409,
-          "mes": "sep 2026",
-          "var1a": 3.4
-        },
-        {
-          "id": "el-fraile",
-          "label": "El Fraile",
-          "eurM2": 2556,
-          "mes": "sep 2026",
-          "var1a": 5
-        },
-        {
-          "id": "las-rosas",
-          "label": "Las Rosas",
-          "eurM2": 2974,
-          "mes": "sep 2026",
-          "var1a": 16.6
-        },
-        {
-          "id": "los-cristianos",
-          "label": "Los Cristianos",
-          "eurM2": 4793,
-          "mes": "sep 2026",
-          "var1a": 1.9
-        },
-        {
-          "id": "palm-mar",
-          "label": "Palm Mar",
-          "eurM2": 4056,
-          "mes": "sep 2026",
-          "var1a": 6.2
-        },
-        {
-          "id": "las-americas",
-          "label": "Playa de las Américas",
-          "eurM2": 5905,
-          "mes": "sep 2026",
-          "var1a": -3
         },
         {
           "id": "valle-san-lorenzo",
@@ -198,152 +199,154 @@ window.VP_MARKET = {
     },
     "granadilla": {
       "name": "Granadilla de Abona",
-      "eurM2": 3018,
-      "var1a": 2,
-      "piso": 3009,
-      "casa": 2564,
+      "eurM2": 3069,
+      "var1a": 3.5,
+      "piso": 2330,
+      "casa": 1993,
       "fc": 3270,
-      "ra": 2809,
-      "notaria": 2380,
+      "ra": 2243,
+      "notaria": 2396,
       "catastro": 1325,
       "catastroCV": 1299,
       "zonas": [
         {
           "id": "el-medano",
           "label": "El Médano",
-          "eurM2": 4000,
-          "mes": "sep 2026",
-          "var1a": 3.3
+          "eurM2": 3965,
+          "mes": "nov 2026",
+          "var1a": 3.9
         },
         {
           "id": "granadilla-casco",
           "label": "Granadilla casco",
-          "eurM2": 2152,
-          "mes": "sep 2026",
-          "var1a": 11.2
+          "eurM2": 2213,
+          "mes": "nov 2026",
+          "var1a": 12
         },
         {
           "id": "los-abrigos",
           "label": "Los Abrigos",
-          "eurM2": 3381,
-          "mes": "sep 2026",
-          "var1a": -2.6
+          "eurM2": 3477,
+          "mes": "nov 2026",
+          "var1a": 1.3
         },
         {
           "id": "san-isidro",
           "label": "San Isidro",
-          "eurM2": 2489,
-          "mes": "sep 2026",
-          "var1a": 11.4
+          "eurM2": 2490,
+          "mes": "nov 2026",
+          "var1a": 11.2
         }
       ]
     },
     "san-miguel": {
       "name": "San Miguel de Abona",
-      "eurM2": 3191,
-      "var1a": 0,
-      "piso": 3367,
-      "casa": 3137,
+      "eurM2": 3082,
+      "var1a": -3.8,
+      "piso": 3177,
+      "casa": 2629,
       "fc": 3363,
-      "ra": 3351,
-      "notaria": 1606,
+      "ra": 3013,
+      "notaria": 1574,
       "catastro": 1400,
       "catastroCV": 796,
       "zonas": [
         {
           "id": "golf-del-sur",
           "label": "Golf del Sur-Amarilla Golf",
-          "eurM2": 3681,
-          "mes": "sep 2026",
-          "var1a": 7.3
+          "eurM2": 3525,
+          "mes": "nov 2026",
+          "var1a": 0.7
         },
         {
           "id": "guargacho",
           "label": "Guargacho",
-          "eurM2": 2494,
-          "mes": "sep 2026"
+          "eurM2": 2609,
+          "mes": "nov 2026"
         },
         {
           "id": "las-chafiras",
           "label": "Las Chafiras",
-          "eurM2": 2813,
-          "mes": "sep 2026",
-          "var1a": -4.3
+          "eurM2": 2737,
+          "mes": "nov 2026",
+          "var1a": -3.7
         },
         {
           "id": "san-miguel-casco",
           "label": "San Miguel de Abona pueblo",
-          "eurM2": 2154,
-          "mes": "sep 2026",
-          "var1a": 7.8
+          "eurM2": 2027,
+          "mes": "nov 2026",
+          "var1a": -1.3
         }
       ]
     },
     "guia-isora": {
       "name": "Guía de Isora",
-      "eurM2": 4496,
-      "var1a": 0.9,
-      "piso": 4521,
+      "eurM2": 4617,
+      "var1a": 4.6,
+      "piso": 3644,
       "casa": 4185,
       "fc": 5142,
-      "ra": 4316,
-      "notaria": 4006,
+      "ra": 3198,
+      "notaria": 4108,
       "catastro": 1270,
       "catastroCV": 469,
       "zonas": [
         {
           "id": "abama",
           "label": "Abama",
-          "eurM2": 7106,
-          "mes": "sep 2026",
-          "var1a": -6.2
-        },
-        {
-          "id": "guia-casco",
-          "label": "Guía de Isora pueblo",
-          "eurM2": 3045,
-          "mes": "sep 2026",
-          "var1a": 8.1
-        },
-        {
-          "id": "playa-san-juan",
-          "label": "Playa San Juan",
-          "eurM2": 4059,
-          "mes": "sep 2026",
-          "var1a": 6.8
+          "eurM2": 7068,
+          "mes": "nov 2026",
+          "var1a": -3.9
         },
         {
           "id": "alcala",
           "label": "Alcalá",
-          "eurM2": 3846
+          "eurM2": 3750,
+          "mes": "nov 2026",
+          "var1a": 6.3
+        },
+        {
+          "id": "guia-casco",
+          "label": "Guía de Isora pueblo",
+          "eurM2": 3162,
+          "mes": "nov 2026",
+          "var1a": 10.7
+        },
+        {
+          "id": "playa-san-juan",
+          "label": "Playa San Juan",
+          "eurM2": 4158,
+          "mes": "nov 2026",
+          "var1a": 11.6
         }
       ]
     },
     "santiago-teide": {
       "name": "Santiago del Teide",
-      "eurM2": 3720,
-      "var1a": -2,
-      "piso": 4053,
-      "casa": 3627,
+      "eurM2": 3691,
+      "var1a": -2.6,
+      "piso": 3711,
+      "casa": 2885,
       "fc": 4021,
-      "ra": 3892,
-      "notaria": 1856,
+      "ra": 3520,
+      "notaria": 1891,
       "catastro": 1950,
       "catastroCV": 630,
       "zonas": [
         {
           "id": "los-gigantes",
           "label": "Acantilados de Los Gigantes",
-          "eurM2": 4578,
-          "mes": "sep 2026",
-          "var1a": 0.3
+          "eurM2": 4467,
+          "mes": "nov 2026",
+          "var1a": 3.2
         },
         {
           "id": "puerto-santiago",
           "label": "Puerto de Santiago",
-          "eurM2": 3667,
-          "mes": "sep 2026",
-          "var1a": 0.4
+          "eurM2": 3618,
+          "mes": "nov 2026",
+          "var1a": -4.8
         },
         {
           "id": "tamaimo-arguayo",

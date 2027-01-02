@@ -113,8 +113,8 @@ const COPY = {
   de: {
     111258127: {
       kicker: 'Erdgeschoss · Costa Adeje', gancho: 'Überwintern|ohne Treppen.',
-      cita: 'Erdgeschoss mit 15 m² Terrasse zum Pool. Zugang und Wohnung sind für eingeschränkte Mobilität angepasst.',
-      pruebas: ['Erdgeschoss mit Aufzug', 'Zugang angepasst', '15 m² Terrasse zum Pool', 'Komplett renoviert'],
+      cita: 'Erdgeschoss mit 36 m² Terrasse zum Pool. Zugang und Wohnung sind für eingeschränkte Mobilität angepasst.',
+      pruebas: ['Erdgeschoss mit Aufzug', 'Zugang angepasst', '36 m² Terrasse zum Pool', 'Komplett renoviert'],
       post: 'Wohnanlage La Pineda in Torviscas, Costa Adeje: Zugang und Wohnung für Menschen mit eingeschränkter Mobilität angepasst, Aufzug im Haus, Hausgeld 86 €/Monat. Wohnsitz oder Zweitwohnsitz.',
     },
     14541: {
@@ -151,8 +151,8 @@ const COPY = {
   it: {
     111258127: {
       kicker: 'Piano terra · Costa Adeje', gancho: 'Svernare|senza scale.',
-      cita: 'Piano terra con terrazza di 15 m² sulla piscina. Accesso e abitazione sono adattati alla mobilità ridotta.',
-      pruebas: ['Piano terra con ascensore', 'Accesso adattato', 'Terrazza di 15 m² sulla piscina', 'Ristrutturato completamente'],
+      cita: 'Piano terra con terrazza di 36 m² sulla piscina. Accesso e abitazione sono adattati alla mobilità ridotta.',
+      pruebas: ['Piano terra con ascensore', 'Accesso adattato', 'Terrazza di 36 m² sulla piscina', 'Ristrutturato completamente'],
       post: 'Residence La Pineda a Torviscas, Costa Adeje: accesso e abitazione adattati a persone con mobilità ridotta, ascensore nel palazzo, condominio 86 €/mese. Prima o seconda casa.',
     },
     14541: {
@@ -189,8 +189,8 @@ const COPY = {
   fr: {
     111258127: {
       kicker: 'Plain-pied · Costa Adeje', gancho: 'Hiverner|sans escaliers.',
-      cita: 'Plain-pied avec terrasse de 15 m² sur la piscine. Accès et logement sont adaptés à la mobilité réduite.',
-      pruebas: ['Plain-pied avec ascenseur', 'Accès adapté', 'Terrasse de 15 m² sur piscine', 'Entièrement rénové'],
+      cita: 'Plain-pied avec terrasse de 36 m² sur la piscine. Accès et logement sont adaptés à la mobilité réduite.',
+      pruebas: ['Plain-pied avec ascenseur', 'Accès adapté', 'Terrasse de 36 m² sur piscine', 'Entièrement rénové'],
       post: 'Résidence La Pineda à Torviscas, Costa Adeje : accès et logement adaptés aux personnes à mobilité réduite, ascenseur dans l’immeuble, charges de 86 €/mois. Résidence principale ou secondaire.',
     },
     14541: {
@@ -227,8 +227,8 @@ const COPY = {
   nl: {
     111258127: {
       kicker: 'Gelijkvloers · Costa Adeje', gancho: 'Overwinteren|zonder trappen.',
-      cita: 'Gelijkvloers met terras van 15 m² aan het zwembad. Toegang en woning zijn aangepast aan beperkte mobiliteit.',
-      pruebas: ['Gelijkvloers met lift', 'Aangepaste toegang', '15 m² terras aan het zwembad', 'Volledig gerenoveerd'],
+      cita: 'Gelijkvloers met terras van 36 m² aan het zwembad. Toegang en woning zijn aangepast aan beperkte mobiliteit.',
+      pruebas: ['Gelijkvloers met lift', 'Aangepaste toegang', '36 m² terras aan het zwembad', 'Volledig gerenoveerd'],
       post: 'Residentie La Pineda in Torviscas, Costa Adeje: toegang en woning aangepast voor mensen met beperkte mobiliteit, lift in het gebouw, servicekosten 86 €/maand. Eigen of tweede woning.',
     },
     14541: {

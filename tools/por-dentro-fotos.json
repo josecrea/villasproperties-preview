@@ -1,0 +1,65 @@
+{
+ "//": "Qué estancia es cada foto de la ficha (número de foto: 1 = 01). Lo lee tools/preparar-por-dentro.js. Solo lo que se ve en la foto o dice la ficha: nada de metros ni de suposiciones. «desde» recorta las verticales: 0 arriba, 1 abajo.",
+ "los-abrigos-granadilla": {
+  "entrada": 2,
+  "altEntrada": "Salón comedor con sofá de piel, mesa con cuatro sillas y dos ventanas",
+  "estancias": [
+   { "id": "entrada", "nombre": "Entrada", "texto": "El pasillo, desde el que se llega a las estancias.", "alt": "Pasillo con la puerta de entrada de madera al fondo", "foto": 11 },
+   { "id": "salon", "nombre": "Salón", "texto": "Salón-comedor con dos ventanas, unido a la cocina.", "alt": "Salón con sofá de piel granate, mesa de comedor y dos ventanas", "foto": 5 },
+   { "id": "comedor", "nombre": "Comedor", "texto": "La mesa queda entre la cocina y las ventanas.", "alt": "Mesa de comedor con cuatro sillas, aparador y ventanas a la derecha", "foto": 1 },
+   { "id": "cocina", "nombre": "Cocina", "texto": "Cocina abierta al salón y equipada.", "alt": "Cocina abierta con muebles de madera, encimera oscura y lavadora", "foto": 3 },
+   { "id": "dormitorio1", "nombre": "Dormitorio principal", "texto": "Con cama doble, ventana y armario empotrado.", "alt": "Dormitorio con cama doble de forja, mesillas de madera y ventana", "foto": 7 },
+   { "id": "dormitorio2", "nombre": "Segundo dormitorio", "texto": "Sirve de dormitorio, de despacho o de cuarto de invitados.", "alt": "Dormitorio con cama individual de forja, mesa de cristal y ventana", "foto": 9 },
+   { "id": "bano", "nombre": "Baño", "texto": "Baño completo, con bañera y bidé.", "alt": "Baño con bañera, lavabo de pie, bidé e inodoro", "foto": 6, "desde": 0.914 }
+  ]
+ },
+ "cabo-blanco-arona": {
+  "decoracionVirtual": true,
+  "entrada": 4,
+  "altEntrada": "Balcón con toldo a rayas, mesa redonda, sillones y plantas",
+  "estancias": [
+   { "id": "salon", "nombre": "Salón", "texto": "Salón luminoso, con la salida al balcón al fondo.", "alt": "Salón con sofá claro, mueble de televisión y cortinas al fondo", "foto": 1 },
+   { "id": "cocina", "nombre": "Cocina", "texto": "Cocina amplia, con sitio para la mesa.", "alt": "Cocina de muebles blancos con mesa de madera en primer plano", "foto": 2 },
+   { "id": "comedor", "nombre": "Comedor", "texto": "La zona de comer de la cocina, junto a la ventana.", "alt": "Mesa con cuatro sillas junto a la ventana de la cocina", "foto": 3 },
+   { "id": "balcon", "nombre": "Balcón", "texto": "Balcón con toldo, para estar fuera.", "alt": "Balcón con toldo a rayas, mesa redonda, sillones y plantas", "foto": 4 },
+   { "id": "dormitorio1", "nombre": "Dormitorio principal", "texto": "Con cama doble y mucha luz.", "alt": "Dormitorio con cama doble, mesillas y cortinas blancas", "foto": 5 },
+   { "id": "dormitorio2", "nombre": "Segundo dormitorio", "texto": "También con cama doble y ventana.", "alt": "Dormitorio con cama doble bajo la ventana", "foto": 7 },
+   { "id": "bano1", "nombre": "Baño con bañera", "texto": "Con bañera, bidé y mueble de lavabo.", "alt": "Baño con bañera, bidé, inodoro y mueble de lavabo blanco", "foto": 8 },
+   { "id": "bano2", "nombre": "Baño con ducha", "texto": "El segundo baño, con plato de ducha.", "alt": "Baño con ducha, inodoro, lavabo y espejo redondo", "foto": 6 }
+  ]
+ },
+ "casco-adeje-la-paz": {
+  "entrada": 2,
+  "altEntrada": "Terraza con suelo de baldosa y vistas al mar por encima de las casas",
+  "estancias": [
+   { "id": "terraza", "nombre": "Terraza", "texto": "Terraza con vistas al mar.", "alt": "Terraza con suelo de baldosa y el mar al fondo, sobre las casas", "foto": 2 },
+   { "id": "salon", "nombre": "Salón", "texto": "Salón con salida al exterior, tal como está hoy.", "alt": "Salón con sofá negro, puerta de cristal y ventana con cortina naranja", "foto": 11 },
+   { "id": "cocina", "nombre": "Cocina", "texto": "Cocina en línea, abierta a la estancia.", "alt": "Cocina en línea de muebles blancos con lavadora y nevera", "foto": 3 },
+   { "id": "dormitorio", "nombre": "Dormitorio", "texto": "Dormitorio con ventana y el baño al lado.", "alt": "Dormitorio con cama, sillón, espejo y el baño a la derecha", "foto": 5 },
+   { "id": "bano", "nombre": "Baño", "texto": "Baño con ventana.", "alt": "Baño con lavabo, espejo, ventana e inodoro", "foto": 9 }
+  ]
+ },
+ "el-fraile-2hab": {
+  "decoracionVirtual": true,
+  "entrada": 6,
+  "altEntrada": "Fachada del edificio en tonos teja, con balcón en la planta alta",
+  "estancias": [
+   { "id": "salon", "nombre": "Salón", "texto": "Salón-comedor con la mesa junto al sofá.", "alt": "Salón comedor con mesa blanca, sillas naranjas y sofá negro", "foto": 2, "desde": 0.6 },
+   { "id": "cocina", "nombre": "Cocina", "texto": "Cocina integrada, con lavadora.", "alt": "Cocina de muebles blancos con lavadora y nevera", "foto": 1 },
+   { "id": "dormitorio1", "nombre": "Dormitorio principal", "texto": "Con cama doble.", "alt": "Dormitorio con cama doble y apliques de pared", "foto": 3, "desde": 0.55 },
+   { "id": "dormitorio2", "nombre": "Segundo dormitorio", "texto": "El segundo dormitorio, con cama doble.", "alt": "Dormitorio con cama doble entre dos paredes claras", "foto": 4 },
+   { "id": "bano", "nombre": "Baño", "texto": "Baño completo, con ducha.", "alt": "Baño de azulejo azul con ducha, inodoro y mueble de lavabo", "foto": 5, "desde": 0.5 }
+  ]
+ },
+ "el-fraile-loft": {
+  "decoracionVirtual": true,
+  "entrada": 5,
+  "altEntrada": "Fachada del edificio en tonos teja, con balcón en la planta alta",
+  "estancias": [
+   { "id": "salon", "nombre": "Salón", "texto": "Salón amplio, con la cocina y la entrada al fondo.", "alt": "Salón con sofá oscuro, televisión y la cocina al fondo", "foto": 1 },
+   { "id": "cocina", "nombre": "Cocina", "texto": "Cocina americana con la mesa de comer.", "alt": "Cocina de muebles negros con mesa redonda de madera y lavadora", "foto": 2 },
+   { "id": "dormitorio", "nombre": "Dormitorio", "texto": "Dormitorio con armario, comunicado con el salón.", "alt": "Dormitorio con armario de madera y cama doble", "foto": 3 },
+   { "id": "bano", "nombre": "Baño", "texto": "Baño completo, con ducha.", "alt": "Baño con ducha de mampara, inodoro y lavabo", "foto": 4, "desde": 0.45 }
+  ]
+ }
+}

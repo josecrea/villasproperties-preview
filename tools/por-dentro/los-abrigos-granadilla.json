@@ -1,0 +1,84 @@
+{
+ "//": "Datos de «la vivienda por dentro», versión sin maqueta. Las cifras (precio, metros) NO van aquí: salen de properties-data.js. Lo escribe tools/preparar-por-dentro.js y se puede corregir a mano.",
+ "slug": "los-abrigos-granadilla",
+ "origen": "Fotos de la ficha, con la marca del portal restada. Sin boceto de la distribución: no lleva maqueta ni plano.",
+ "fuera": {
+  "dia": {
+   "base": "fuera-dia",
+   "ancho": 1500,
+   "alto": 1126,
+   "alt": "Salón comedor con sofá de piel, mesa con cuatro sillas y dos ventanas"
+  }
+ },
+ "estancias": [
+  {
+   "id": "entrada",
+   "nombre": "Entrada",
+   "texto": "El pasillo, desde el que se llega a las estancias.",
+   "foto": "foto-entrada.webp",
+   "fotoGrande": "foto-entrada-1500.webp",
+   "alt": "Pasillo con la puerta de entrada de madera al fondo",
+   "segundo": 0
+  },
+  {
+   "id": "salon",
+   "nombre": "Salón",
+   "texto": "Salón-comedor con dos ventanas, unido a la cocina.",
+   "foto": "foto-salon.webp",
+   "fotoGrande": "foto-salon-1500.webp",
+   "alt": "Salón con sofá de piel granate, mesa de comedor y dos ventanas",
+   "segundo": 5.042
+  },
+  {
+   "id": "comedor",
+   "nombre": "Comedor",
+   "texto": "La mesa queda entre la cocina y las ventanas.",
+   "foto": "foto-comedor.webp",
+   "fotoGrande": "foto-comedor-1500.webp",
+   "alt": "Mesa de comedor con cuatro sillas, aparador y ventanas a la derecha",
+   "segundo": 10.083
+  },
+  {
+   "id": "cocina",
+   "nombre": "Cocina",
+   "texto": "Cocina abierta al salón y equipada.",
+   "foto": "foto-cocina.webp",
+   "fotoGrande": "foto-cocina-1500.webp",
+   "alt": "Cocina abierta con muebles de madera, encimera oscura y lavadora",
+   "segundo": 15.125
+  },
+  {
+   "id": "dormitorio1",
+   "nombre": "Dormitorio principal",
+   "texto": "Con cama doble, ventana y armario empotrado.",
+   "foto": "foto-dormitorio1.webp",
+   "fotoGrande": "foto-dormitorio1-1500.webp",
+   "alt": "Dormitorio con cama doble de forja, mesillas de madera y ventana",
+   "segundo": 20.167
+  },
+  {
+   "id": "dormitorio2",
+   "nombre": "Segundo dormitorio",
+   "texto": "Sirve de dormitorio, de despacho o de cuarto de invitados.",
+   "foto": "foto-dormitorio2.webp",
+   "fotoGrande": "foto-dormitorio2-1500.webp",
+   "alt": "Dormitorio con cama individual de forja, mesa de cristal y ventana",
+   "segundo": 25.208
+  },
+  {
+   "id": "bano",
+   "nombre": "Baño",
+   "texto": "Baño completo, con bañera y bidé.",
+   "foto": "foto-bano.webp",
+   "fotoGrande": "foto-bano-1500.webp",
+   "alt": "Baño con bañera, lavabo de pie, bidé e inodoro",
+   "segundo": 30.25
+  }
+ ],
+ "recorrido": {
+  "video": "recorrido.mp4",
+  "cartel": "recorrido-cartel.webp",
+  "ancho": 1108,
+  "alto": 828
+ }
+}

@@ -10,3 +10,10 @@ __pycache__/
 
 .DS_Store
 **/.DS_Store
+
+# Notas internas: viven en el repositorio privado villverg-docs-internos
+/ANTIRETROCESO.md
+/GEO-ANALYSIS.md
+/LANZAMIENTO.md
+/MIGRACION.md
+/REDIRECCIONES.md
