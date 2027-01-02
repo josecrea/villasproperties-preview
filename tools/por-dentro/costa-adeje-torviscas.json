@@ -91,7 +91,8 @@
           0,
           0
         ]
-      ]
+      ],
+      "segundo": 0
     },
     {
       "id": "salon",
@@ -151,7 +152,8 @@
           0,
           5.71
         ]
-      ]
+      ],
+      "segundo": 5.042
     },
     {
       "id": "habitacion-1",
@@ -195,7 +197,8 @@
           3.55,
           3.88
         ]
-      ]
+      ],
+      "segundo": 10.083
     },
     {
       "id": "bano",
@@ -239,7 +242,8 @@
           4.45,
           5.71
         ]
-      ]
+      ],
+      "segundo": 15.125
     },
     {
       "id": "habitacion-2",
@@ -283,7 +287,8 @@
           3.19,
           8.85
         ]
-      ]
+      ],
+      "segundo": 20.167
     },
     {
       "id": "cocina",
@@ -343,7 +348,8 @@
           1.1,
           9.95
         ]
-      ]
+      ],
+      "segundo": 25.208
     }
   ],
   "modelo": {
@@ -677,5 +683,11 @@
       "giroX": 17.541,
       "perspectiva": 1716
     }
+  },
+  "recorrido": {
+    "video": "recorrido.mp4",
+    "cartel": "recorrido-cartel.webp",
+    "ancho": 1104,
+    "alto": 828
   }
 }

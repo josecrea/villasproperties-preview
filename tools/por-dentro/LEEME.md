@@ -6,12 +6,48 @@ Página de una sola pantalla por vivienda: `por-dentro/<slug>.html`. Se llega de
 1. **Por fuera:** una foto de la ficha a toda pantalla, con el título y las cifras.
 2. **Vuelo:** la cámara baja sobre un modelo 3D de la vivienda (muros levantados desde el plano)
    y aterriza sobre la maqueta.
-3. **Por dentro:** la maqueta amueblada, a pantalla completa y siempre en vertical. Cada estancia
-   lleva su nombre; al pulsarla se abre su foto a pantalla completa.
+3. **Por dentro:** la maqueta amueblada, siempre en vertical, y a su lado (en el móvil, encima) el
+   recorrido por las estancias, en vídeo o con las fotos. Van unidos (orden de Jose, 2-ene-2027): la
+   maqueta o el plano iluminan la estancia que se está viendo, y pulsar una estancia lleva el
+   recorrido a ella. «Ampliar» abre la foto a pantalla completa.
 4. **Maqueta / Plano** y **Día / Noche.**
 5. **Pedir visita:** día y mañana o tarde → WhatsApp con el mensaje escrito. No guarda datos.
 6. **El pie:** debajo de todo, el logotipo y dónde está: la isla y el sur ampliado con la zona marcada. Sale solo
    de `coords` (`properties-data.js`), que es la zona y no el portal. Jose lo quiere ahí, no como otra vista.
+
+## Dos versiones
+
+| | Con maqueta (completa) | Sin maqueta («recorrido») |
+|---|---|---|
+| Qué hace falta | Boceto de la distribución, a mano | Solo las fotos de la ficha |
+| Por dentro se ve | Vuelo 3D, maqueta o plano unidos al recorrido, día y noche | Las estancias, una tras otra, a pantalla completa |
+| Coste | Créditos de la maqueta | Cero con fotos; 6,25 créditos por estancia con vídeo (2-ene-2027) |
+
+Cuando llega el boceto, se añaden `maqueta`, `plano` y `fuera.noche` al JSON (y las zonas de cada
+estancia) y la página pasa sola a la completa. El vídeo que ya tuviera se queda y se une al plano.
+El vídeo se pone igual en las dos versiones: `preparar-por-dentro.js <slug> --video <carpeta>`.
+
+## La rutina: una vivienda nueva sin boceto
+
+```bash
+node tools/preparar-por-dentro.js            # cuáles la tienen y cuáles faltan
+node tools/preparar-por-dentro.js <slug>     # fotos sin marca, datos, página y botón en la ficha
+```
+
+1. **Mirar las fotos** y escribir en `tools/por-dentro-fotos.json` qué estancia es cada una, con su
+   texto. Solo lo que se ve o dice la ficha. Si no está, el guion propone nombres y avisa de repasarlos.
+2. Si hay foto real y foto decorada de la misma estancia, **la real**. Si solo hay decorada,
+   `"decoracionVirtual": true` y la página lo dice.
+3. Lanzar el guion. Sin vídeo ya funciona: las fotos pasan con un acercamiento lento.
+4. **Vídeo (cuesta créditos: con el sí de Jose).** Un plano por estancia en Higgsfield con el método de
+   `~/.claude/skills/creativos-vivienda/references/video-desde-fotos.md`, `sound: off`, partiendo de las
+   fotos sin marca. Mirar primer y último fotograma. Guardarlos como `<id>.mp4` en una carpeta y:
+   `node tools/preparar-por-dentro.js <slug> --video <carpeta>`
+5. Comprobar (`--check`), capturas a 1440, 768 y 390, rama y PR. Para probar en local hace falta un
+   servidor que admita «Range»; con `python3 -m http.server` el vídeo no salta de estancia.
+
+La marca del portal la resta `~/villas-insta360/quitar-marca-v2.py` desde las descargas de 1500 px
+(`~/villas-idealista-sync/descargas/<slug>/`). Sin ellas, el guion usa las fotos de la web y avisa.
 
 ## Reglas que puso Jose (1-ene-2027). No se discuten
 
@@ -31,16 +67,18 @@ Página de una sola pantalla por vivienda: `por-dentro/<slug>.html`. Se llega de
 | `tools/por-dentro/<slug>.plano-2d.json` | El plano 2D en metros (formato de la skill `plano-2d-boceto`). Fuente del modelo 3D. |
 | `assets/por-dentro/<slug>/` | Imágenes en WebP. |
 | `tools/build-por-dentro.js` | Genera `por-dentro/<slug>.html`. Tiene `--check`. |
+| `tools/preparar-por-dentro.js` | La rutina sin boceto: qué falta, preparar y poner el vídeo. |
+| `tools/por-dentro-fotos.json` | Qué estancia es cada foto de la ficha. |
 | `tools/plano-a-modelo.js` | Del plano 2D saca muros y suelos, ajusta la cámara a la maqueta y escribe `modelo` en el JSON. |
 | `tools/encajar-entorno.js` | Mide dónde quedó la vivienda dentro de la imagen con entorno (`maqueta.marco`). |
 | `tools/recortar-maqueta.js` | Sin entorno: deja transparente lo de fuera de la vivienda. |
 | `por-dentro/por-dentro.css`, `por-dentro/por-dentro.js` | Estilos y motor, comunes a todas las viviendas. Sin dependencias. |
 | `tools/build-fichas.js`, `property.js` | Pintan el botón en la ficha si existe `tools/por-dentro/<slug>.json`. |
 
-## Cómo se hace una vivienda nueva
+## Cómo se hace la versión con maqueta
 
 Hace falta **un boceto de la distribución hecho por quien conoce la vivienda** (Jose lo dibuja a
-mano y manda la foto). Sin boceto no hay página: la distribución no se deduce de las fotos.
+mano y manda la foto). Sin boceto no hay maqueta ni plano: la distribución no se deduce de las fotos.
 
 1. **Plano 2D.** Con la skill `plano-2d-boceto`: boceto → `plano-2d.json` → PNG del plano. Jose
    lo revisa.
@@ -96,10 +134,12 @@ mano y manda la foto). Sin boceto no hay página: la distribución no se deduce 
 - **Un `<img loading="lazy">` dentro de algo oculto** hace que `img.decode()` no termine nunca
   (se cuelgan los guiones de capturas).
 
-## Estado (1-ene-2027)
+## Estado (2-ene-2027)
 
 | Vivienda | Estado |
 |---|---|
-| `costa-adeje-torviscas` | Hecha, con entorno (jardín y piscina por el lado de la terraza). |
-| `las-chafiras-biltmore` | Hecha, sin entorno. Maqueta aprobada por Jose y publicada el 1-ene-2027. Contorno del recorte: `[[41,51],[547,51],[552,218],[864,218],[884,1496],[863,1549],[28,1549],[21,1496],[24,1060],[36,600]]`. El lavadero no es pulsable: no hay foto. |
-| `cabo-blanco-arona`, `los-abrigos-granadilla`, `casco-adeje-la-paz`, `el-fraile-2hab`, `el-fraile-loft` | Sin boceto ni plano. No se pueden hacer hasta que Jose dibuje la distribución. |
+| `costa-adeje-torviscas` | Hecha, con entorno (jardín y piscina por el lado de la terraza) y recorrido en vídeo: los seis planos de nov-2026 (`~/villas-insta360/2026-11-13-telegram/videos/higgsfield/foto-*.mp4`), recortados un 7 % por el filo de la foto. |
+| `las-chafiras-biltmore` | Hecha, sin entorno, recorrido con fotos (su vídeo montado lleva rótulos grabados: no sirve aquí). Maqueta aprobada por Jose y publicada el 1-ene-2027. Contorno del recorte: `[[41,51],[547,51],[552,218],[864,218],[884,1496],[863,1549],[28,1549],[21,1496],[24,1060],[36,600]]`. El lavadero no es pulsable: no hay foto. |
+| `los-abrigos-granadilla` | Sin maqueta, con recorrido en vídeo (7 estancias). |
+| `casco-adeje-la-paz` | Preparada y SIN publicar (rama `feat/por-dentro-pendientes`). Con las fotos reales (la ficha tiene también las decoradas). |
+| `cabo-blanco-arona`, `el-fraile-2hab`, `el-fraile-loft` | Preparadas y SIN publicar (misma rama). Llevan decoración virtual (confirmado por Jose, 2-ene-2027) y la página lo dice. |

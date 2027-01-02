@@ -182,7 +182,7 @@ html[data-vista="fuera"] .lamina { opacity: 0; }
 
 /* El panel: tarjeta flotante con el título, la lista de estancias y el detalle. */
 .panel {
-  position: absolute; z-index: 4; left: var(--borde); top: 76px; width: 316px; max-height: calc(100dvh - 182px);
+  position: absolute; z-index: 4; left: var(--borde); top: 76px; width: 316px; max-height: calc(100dvh - 200px);
   display: flex; flex-direction: column; padding: 8px 20px 16px;
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
   background: var(--fondo); border: 1px solid var(--linea); border-radius: 14px;
@@ -247,8 +247,7 @@ html[data-modo="plano"] .maqueta { opacity: 0; transform: scale(.95); }
 .zonas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 html[data-modo="maqueta"] .zonas-plano, html[data-modo="plano"] .zonas-maqueta { display: none; }
 .zonas .velo { fill: var(--fondo); opacity: 0; transition: opacity .35s ease; pointer-events: none; }
-.zonas.con-seleccion .velo { opacity: .6; }
-html[data-modo="plano"] .zonas.con-seleccion .velo { opacity: .5; }
+.zonas.con-seleccion .velo { opacity: .45; }
 .zonas .zona { fill: transparent; cursor: pointer; }
 .zonas .contorno {
   fill: none; stroke: var(--marco); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke;
@@ -313,7 +312,7 @@ html[data-modo="plano"] .rotulos { opacity: 0; visibility: hidden; transition: o
 }
 .rotulo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--marco); flex: none; }
 .rotulo.vista::before { background: var(--marco); }
-.lamina.con-seleccion .rotulo:not(.activa) { opacity: .55; }
+.lamina.con-seleccion .rotulo:not(.activa) { opacity: .8; }
 .rotulo.activa { background: var(--par-activo); color: var(--par-activo-texto); border-color: transparent; }
 .rotulo.activa::before { border-color: currentColor; background: currentColor; }
 
@@ -324,7 +323,6 @@ html[data-modo="plano"] .rotulos { opacity: 0; visibility: hidden; transition: o
   transition: opacity .3s ease, fill .3s ease;
 }
 .zonas .punto.vista { fill: var(--marco); }
-.zonas.con-seleccion .punto { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .zonas .punto:not(.vista) { animation: late 2.4s ease-in-out infinite; }
   @keyframes late { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.28); } }
@@ -338,14 +336,55 @@ html[data-modo="plano"] .rotulos { opacity: 0; visibility: hidden; transition: o
 .a-ficha { margin-top: 4px; }
 .a-ficha .enlace { min-height: 40px; padding: 8px 0; }
 
-.ampliar { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 6px; overflow: hidden; }
-.estancia img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--papel-2); }
-.estancia figcaption { padding-top: 10px; }
-.estancia h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.012em; line-height: 1.15; margin-bottom: 4px; }
-.estancia figcaption p { font-size: .9375rem; }
-.estancia .fuente { margin-top: 6px; font-size: .8125rem; color: var(--texto-suave); }
-.estancia.entra img { animation: sube .5s var(--curva); }
-@keyframes sube { from { transform: translateY(14px); } to { transform: none; } }
+/* ── El visor: el recorrido, al lado de la maqueta ────────────
+   Sitio y tamaño los calcula por-dentro.js (repartir), junto con los de la lámina. */
+
+.visor {
+  position: absolute; z-index: 4; left: var(--vx, 0); top: var(--vy, 0); width: var(--vw, 400px); height: var(--vh, 300px);
+  overflow: hidden; border-radius: 14px; background: var(--tinta-profunda); color: #fff;
+  transition: opacity .6s ease calc(var(--dur) * .55);
+}
+html[data-vista="fuera"] .visor { opacity: 0; transition: opacity .2s ease; }
+html[data-volando] .visor { opacity: 0; transition: none; }
+.visor-pie {
+  position: absolute; inset: auto 0 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  padding: 72px 20px 18px;
+  background: linear-gradient(to top, rgba(16, 20, 22, .86) 0, rgba(16, 20, 22, .6) 52%, rgba(16, 20, 22, 0) 100%);
+}
+.visor h3 { font-size: clamp(1.375rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.08; letter-spacing: -.016em; }
+.visor p { margin-top: 4px; font-size: .9375rem; line-height: 1.35; }
+.visor-mandos { display: flex; flex: none; gap: 8px; }
+.visor-mandos button {
+  min-height: 44px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px;
+  background: rgba(16, 20, 22, .55); color: #fff; font-size: .9375rem; font-weight: 600;
+}
+.visor-mandos button:hover { background: rgba(16, 20, 22, .85); }
+
+/* ── El recorrido: en el visor o, sin maqueta, a toda la escena ── */
+
+.recorrido { overflow: hidden; background: var(--tinta-profunda); transition: opacity calc(var(--dur) * .6) ease; }
+html[data-vista="fuera"] .recorrido { opacity: 0; }
+.rec-foto, .rec-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.rec-video { visibility: hidden; }
+html[data-con-video] .rec-video { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .rec-foto.avanza { animation: rec-avanza 5.4s linear both; }
+  html[data-pausado] .rec-foto.avanza { animation-play-state: paused; }
+  @keyframes rec-avanza { from { transform: none; } to { transform: scale(1.08); } }
+}
+html[data-modo="recorrido"] .panel { max-height: calc(100dvh - 146px); }
+html[data-modo="recorrido"] .sala-volver { padding: 5px 18px; }
+html[data-modo="recorrido"] .detalle .pista { margin-bottom: 8px; }
+html[data-modo="recorrido"][data-vista="fuera"] .barra { opacity: 0; visibility: hidden; }
+html[data-modo="recorrido"] .barra button { min-width: 128px; }
+@media (min-width: 761px) {
+  html[data-modo="recorrido"] .escena::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(16, 20, 22, .55) 0, rgba(16, 20, 22, 0) 18%), linear-gradient(to top, rgba(16, 20, 22, .6) 0, rgba(16, 20, 22, 0) 20%);
+  }
+  html[data-modo="recorrido"] .marca { color: #fff; }
+  html[data-modo="recorrido"] .aviso { color: #fff; }
+}
 
 /* ── Barra de controles ─────────────────────────────────────── */
 
@@ -509,7 +548,7 @@ html[data-pie] .barra { opacity: 0; visibility: hidden; transition: opacity .25s
   .estancias::-webkit-scrollbar { display: none; }
   .estancias li { border: 0; flex: none; }
   .estancias button {
-    min-height: 48px; padding: 0 16px; gap: 8px; font-size: 1rem;
+    min-height: 48px; padding: 0 16px; gap: 8px; font-size: 1rem; align-items: center;
     border: 1px solid var(--linea); border-radius: 999px; background: var(--fondo);
   }
   .estancias button:hover, .estancias button.activa { padding-left: 16px; }
@@ -517,6 +556,22 @@ html[data-pie] .barra { opacity: 0; visibility: hidden; transition: opacity .25s
   .vistas { position: absolute; z-index: 4; left: 20px; top: calc(100dvh - 164px); margin: 0; }
   .todo-visto, .detalle { margin: 0; padding: 18px 20px 0; border: 0; }
   .aviso { position: static; width: auto; padding: 18px 20px 110px; }
+
+  /* Recorrido en móvil: la imagen entre el título y las estancias, de borde a borde. */
+  html[data-modo="recorrido"] .recorrido { background: none; }
+  .escena.recorrido::before, .escena.recorrido::after { display: none; }
+  .recorrido .rec-foto, .recorrido .rec-video { top: 158px; bottom: 176px; height: calc(100% - 334px); }
+
+  /* Con maqueta: el visor arriba, de borde a borde, y la maqueta debajo. */
+  .visor { border-radius: 0; }
+  .visor-pie { padding: 48px 16px 12px; gap: 10px; }
+  .visor p { display: none; }
+  .visor-mandos button { min-height: 48px; }
+  html:not([data-modo="recorrido"]) .indice-cab .ref { display: none; }
+  html:not([data-modo="recorrido"]) .indice-cab h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* En pequeño, solo lleva nombre la estancia en la que se está; las demás, un punto. */
+  .rotulo:not(.activa) { font-size: 0; gap: 0; padding: 5px; }
+  .zonas .punto { display: none; } /* en pequeño taparían los nombres escritos en el plano */
 
   .rotulo { padding: 3px 8px 3px 6px; gap: 5px; }
   .rotulo::before { width: 6px; height: 6px; }

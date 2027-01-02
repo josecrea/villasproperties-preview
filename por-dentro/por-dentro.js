@@ -1,6 +1,8 @@
 // La vivienda por dentro — villasproperties.es
-// Foto → maqueta amueblada → estancias (rótulo sobre la maqueta, foto a pantalla completa)
-// → plano → día/noche → pedir visita. Debajo de todo, el pie con el mapa de la zona.
+// Foto → la maqueta (o el plano) y el recorrido, juntos: el recorrido pasa por las estancias y la
+// maqueta marca en cuál va; pulsar una estancia lleva el recorrido a ella → foto a pantalla
+// completa → día/noche → pedir visita. Debajo de todo, el pie con el mapa de la zona.
+// Sin maqueta (viviendas sin boceto): foto → recorrido por las estancias → foto a pantalla completa.
 // Sin dependencias. Los datos llegan en <script type="application/json" id="por-dentro-datos">,
 // que escribe tools/build-por-dentro.js desde properties-data.js y tools/por-dentro/<slug>.json.
 (() => {
@@ -15,6 +17,7 @@
   const VIVIENDA = DATOS.vivienda;
   const PLANO = DATOS.plano;
   const ESTANCIAS = DATOS.estancias;
+  const CON_MAQUETA = Boolean(PLANO); // sin boceto no hay maqueta ni plano: solo el recorrido
   const MODELO = DATOS.modelo; // muros y suelos en 3D para el vuelo de entrada; puede no venir
 
   // Plano: metros del plano orientativo → píxeles de la imagen del plano.
@@ -25,7 +28,7 @@
   const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const porId = (id) => ESTANCIAS.find((e) => e.id === id) || null;
 
-  const estado = { vista: 'fuera', modo: 'maqueta', luz: 'dia', activa: null, sala: null };
+  const estado = { vista: 'fuera', modo: CON_MAQUETA ? 'maqueta' : 'recorrido', luz: 'dia', sala: null };
   const capas = [];            // { svg, hueco, contorno, clave, convertir }
   const botones = new Map();   // id → botón de la lista
   const rotulos = new Map();   // id → rótulo sobre la maqueta
@@ -66,7 +69,7 @@
   }
 
   // ── Zonas sobre la maqueta y sobre el plano ───────────────────────────────
-  // Con ratón, pasar por encima enseña la estancia en el panel; pulsar la abre a pantalla completa.
+  // Pulsar una zona lleva el recorrido a esa estancia.
   function montarCapa(svg, clave, convertir) {
     const [, , ancho, alto] = svg.getAttribute('viewBox').split(' ').map(Number);
     const idMascara = `hueco-${clave}`;
@@ -84,8 +87,7 @@
     svg.append(contorno);
     ESTANCIAS.forEach((e) => {
       const zona = nodo('polygon', { class: 'zona', points: cadena(e[clave].map(convertir)) });
-      zona.addEventListener('click', () => abrirSala(e.id));
-      zona.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') elegir(e.id); });
+      zona.addEventListener('click', () => recorrer.ir(e));
       svg.append(zona);
     });
     capas.push({ svg, hueco, contorno, clave, convertir });
@@ -114,8 +116,7 @@
       b.setAttribute('aria-hidden', 'true');
       b.style.left = `${(cx / ancho * 100).toFixed(2)}%`;
       b.style.top = `${(cy / alto * 100).toFixed(2)}%`;
-      b.addEventListener('click', () => abrirSala(e.id));
-      b.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') elegir(e.id); });
+      b.addEventListener('click', () => recorrer.ir(e));
       capa.append(b);
       rotulos.set(e.id, b);
     });
@@ -128,9 +129,7 @@
       const b = crear('button');
       b.type = 'button';
       b.append(crear('span', 'num', String(i + 1).padStart(2, '0')), crear('span', 'nom', e.nombre));
-      b.addEventListener('click', () => abrirSala(e.id));
-      b.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') elegir(e.id); });
-      b.addEventListener('focus', () => elegir(e.id));
+      b.addEventListener('click', () => { if (CON_MAQUETA) recorrer.ir(e); else abrirSala(e.id); });
       li.append(b);
       lista.append(li);
       botones.set(e.id, b);
@@ -145,38 +144,19 @@
     if (vistas.size === ESTANCIAS.length) $('todo-visto').hidden = false;
   }
 
-  // Estancia señalada: se ilumina en la maqueta y en el plano, y su foto sale en el panel.
-  function elegir(id) {
-    if (estado.activa === id) return;
-    estado.activa = id;
-    const e = porId(id);
-
-    botones.forEach((b, clave) => b.classList.toggle('activa', clave === id));
-    rotulos.forEach((b, clave) => b.classList.toggle('activa', clave === id));
-    $('lamina').classList.toggle('con-seleccion', Boolean(e));
+  // La estancia por la que va el recorrido se ilumina en la maqueta y en el plano, y su nombre
+  // sale sobre la imagen.
+  function iluminar(e) {
+    rotulos.forEach((b, clave) => b.classList.toggle('activa', clave === e.id));
+    $('lamina').classList.add('con-seleccion');
     capas.forEach((c) => {
-      c.svg.classList.toggle('con-seleccion', Boolean(e));
-      if (e) {
-        const p = cadena(e[c.clave].map(c.convertir));
-        c.hueco.setAttribute('points', p);
-        c.contorno.setAttribute('points', p);
-      }
+      const p = cadena(e[c.clave].map(c.convertir));
+      c.svg.classList.add('con-seleccion');
+      c.hueco.setAttribute('points', p);
+      c.contorno.setAttribute('points', p);
     });
-
-    const ficha = $('estancia');
-    $('resumen').hidden = Boolean(e);
-    ficha.hidden = !e;
-    if (!e) return;
-    marcarVista(e);
-    const foto = $('estancia-foto');
-    foto.loading = 'eager'; // la ficha ya está a la vista: que no espere al desplazamiento
-    foto.src = e.foto;
-    foto.alt = e.alt;
-    $('estancia-nombre').textContent = e.nombre;
-    $('estancia-texto').textContent = e.texto;
-    ficha.classList.remove('entra');
-    void ficha.offsetWidth; // reinicia la animación de entrada
-    ficha.classList.add('entra');
+    $('visor-nombre').textContent = e.nombre;
+    $('visor-texto').textContent = e.texto;
   }
 
   // ── La sala: la foto de la estancia a pantalla completa ───────────────────
@@ -199,7 +179,7 @@
     $('sala-ant').addEventListener('click', () => paso(-1));
     $('sala-sig').addEventListener('click', () => paso(1));
     $('sala-volver').addEventListener('click', () => sala.close());
-    $('sala-ampliar').addEventListener('click', () => { if (estado.activa) abrirSala(estado.activa); });
+    if (CON_MAQUETA) $('visor-abrir').addEventListener('click', () => abrirSala(recorrer.donde().id));
     sala.addEventListener('keydown', (ev) => {
       if (ev.key === 'ArrowLeft') paso(-1);
       if (ev.key === 'ArrowRight') paso(1);
@@ -207,7 +187,10 @@
     sala.addEventListener('close', () => {
       const anterior = estado.sala;
       estado.sala = null;
-      if (anterior && botones.get(anterior)) botones.get(anterior).focus({ preventScroll: true });
+      if (!anterior) return;
+      recorrer.ir(porId(anterior));
+      recorrer.seguir();
+      botones.get(anterior).focus({ preventScroll: true });
     });
   }
 
@@ -216,22 +199,103 @@
     if (!e) return;
     const sala = $('sala');
     estado.sala = id;
-    elegir(id);
     marcarVista(e);
+    recorrer.parar();
     const foto = $('sala-foto');
     foto.src = e.fotoGrande;
     foto.alt = e.alt;
     $('sala-cuenta').textContent = `${String(ESTANCIAS.indexOf(e) + 1).padStart(2, '0')} / ${String(ESTANCIAS.length).padStart(2, '0')}`;
     $('sala-nombre').textContent = e.nombre;
     $('sala-texto').textContent = e.texto;
+    if (!sala.open) sala.showModal(); // antes de centrar la barra: cerrada no se puede desplazar
     enSala.forEach((b, clave) => {
       if (clave === id) {
         b.setAttribute('aria-current', 'true');
         b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: movimientoReducido ? 'auto' : 'smooth' });
       } else b.removeAttribute('aria-current');
     });
-    if (!sala.open) sala.showModal();
   }
+
+  // ── El recorrido: las estancias pasan una tras otra ──
+  // Con maqueta va en el visor, a su lado; sin ella ocupa toda la escena.
+  // Con vídeo, manda su reloj: cada estancia empieza en su «segundo». Sin vídeo —o si no se
+  // puede cargar, hay ahorro de datos o se pide menos movimiento— pasan las fotos.
+  const recorrer = (() => {
+    const PASO = 5000;
+    let conVideo = false; let pausado = movimientoReducido; let actual = null; let reloj = 0;
+
+    const senalar = (e) => {
+      if (!e || e === actual) return;
+      actual = e;
+      botones.forEach((b, id) => {
+        const es = id === e.id;
+        b.classList.toggle('activa', es);
+        if (es) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        // en móvil la lista es una fila que se desplaza de lado: sin mover la página
+        if (es) { const ol = $('estancias'); ol.scrollTo({ left: b.parentNode.offsetLeft - (ol.clientWidth - b.offsetWidth) / 2, behavior: movimientoReducido ? 'auto' : 'smooth' }); }
+      });
+      if (CON_MAQUETA) iluminar(e);
+      if (estado.vista === 'dentro') marcarVista(e);
+    };
+    const mostrar = (e) => {
+      const foto = $('rec-foto');
+      delete foto.dataset.src;
+      foto.src = e.fotoGrande;
+      foto.alt = e.alt;
+      foto.classList.remove('avanza');
+      void foto.offsetWidth; // reinicia el acercamiento
+      foto.classList.add('avanza');
+      senalar(e);
+    };
+    const programar = () => {
+      clearTimeout(reloj);
+      if (conVideo || pausado) return;
+      reloj = setTimeout(() => {
+        mostrar(ESTANCIAS[(ESTANCIAS.indexOf(actual) + 1) % ESTANCIAS.length]);
+        programar();
+      }, PASO);
+    };
+    const boton = () => { $('rec-pausa').textContent = pausado ? 'Reproducir' : 'Pausar'; raiz.toggleAttribute('data-pausado', pausado); };
+
+    const ir = (e) => {
+      if (conVideo) { $('rec-video').currentTime = e.segundo + 0.05; senalar(e); } else { mostrar(e); programar(); }
+    };
+    const parar = () => { clearTimeout(reloj); if (conVideo) $('rec-video').pause(); };
+    const seguir = () => {
+      if (estado.vista !== 'dentro' || $('sala').open || pausado) return;
+      if (conVideo) $('rec-video').play().catch(() => { pausado = true; boton(); }); else programar();
+    };
+    const aFotos = () => { conVideo = false; raiz.removeAttribute('data-con-video'); mostrar(actual || ESTANCIAS[0]); programar(); };
+
+    const empezar = () => {
+      boton();
+      const v = $('rec-video');
+      const red = navigator.connection || {};
+      const justo = red.saveData === true || /(^|-)2g/.test(red.effectiveType || '');
+      if (!v || movimientoReducido || justo) { mostrar(actual || ESTANCIAS[0]); programar(); return; }
+      if (v.dataset.src) {
+        v.muted = true;
+        v.addEventListener('error', aFotos, { once: true });
+        const segun = (t) => { if (!v.seeking) senalar([...ESTANCIAS].reverse().find((e) => t >= e.segundo - 0.001) || ESTANCIAS[0]); };
+        if (v.requestVideoFrameCallback) { // al fotograma: «timeupdate» llega hasta un cuarto de segundo tarde
+          const fotograma = (_, m) => { segun(m.mediaTime); v.requestVideoFrameCallback(fotograma); };
+          v.requestVideoFrameCallback(fotograma);
+        } else v.addEventListener('timeupdate', () => segun(v.currentTime));
+        v.src = v.dataset.src;
+        delete v.dataset.src;
+      }
+      conVideo = true;
+      raiz.setAttribute('data-con-video', '');
+      senalar(actual || ESTANCIAS[0]);
+      marcarVista(actual);
+      seguir();
+    };
+    const montar = () => {
+      $('rec-pausa').addEventListener('click', () => { pausado = !pausado; boton(); if (pausado) parar(); else seguir(); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) parar(); else seguir(); });
+    };
+    return { montar, empezar, ir, parar, seguir, donde: () => actual || ESTANCIAS[0] };
+  })();
 
   // ── El vuelo: un modelo 3D de la vivienda, levantado desde el plano ───────
   // Suelos y muros son planos de HTML colocados en el espacio (CSS 3D). La cámara empieza baja
@@ -376,7 +440,7 @@
     mundos.forEach((m) => m.getAnimations().forEach((a) => a.cancel())); // un vuelo anterior no deja rastro
     mundos[1].animate(camino, opciones);
     vuelo = mundos[0].animate(camino, opciones);
-    vuelo.finished.then(aterrizar, () => {});
+    vuelo.finished.then(() => { aterrizar(); recorrer.empezar(); }, () => {});
   }
 
   function aterrizar() {
@@ -386,25 +450,39 @@
     setTimeout(() => { delete raiz.dataset.aterrizando; }, 800);
   }
 
-  // ── Encuadre: la vivienda ocupa todo el sitio que deja la pantalla ────────
-  // El panel (o, en móvil, el título y las estancias) y las barras dejan un hueco; la lámina
-  // se mete en él lo más grande que quepa. SIEMPRE de pie (orden de Jose, 1-ene-2027): la
-  // terraza arriba, tal como está dibujado el plano, también en pantallas apaisadas.
+  // ── Encuadre: la maqueta y el visor se reparten el sitio que deja la pantalla ──
+  // El panel (o, en móvil, el título y las estancias) y las barras dejan un hueco. Si es ancho,
+  // van uno al lado del otro; si es alto, el visor encima. La maqueta, SIEMPRE de pie (orden de
+  // Jose, 1-ene-2027): la terraza arriba, tal como está dibujado el plano.
+  function repartir(ancho, alto, movil) {
+    const proporcion = DATOS.lienzo[0] / DATOS.lienzo[1]; // ancho / alto de la lámina
+    const SEPARA = movil ? 10 : 32;
+    if (!movil && ancho > alto * 0.9) {
+      const lw = Math.min(ancho * 0.4, alto * proporcion);
+      const vw = Math.min(ancho - lw - SEPARA, alto * 4 / 3);
+      const x = (ancho - lw - SEPARA - vw) / 2;
+      return { lw, vw, vh: vw * 3 / 4, cx: x + lw / 2, cy: alto / 2, vx: x + lw + SEPARA, vy: (alto - vw * 3 / 4) / 2 };
+    }
+    const vh = Math.min(ancho * (movil ? 2 / 3 : 3 / 4), alto * 0.48);
+    const vw = movil ? ancho : vh * 4 / 3;
+    const queda = alto - vh - SEPARA;
+    return { lw: Math.min(ancho, queda * proporcion), vw, vh, cx: ancho / 2, cy: vh + SEPARA + queda / 2, vx: (ancho - vw) / 2, vy: 0 };
+  }
+
   function encuadrar() {
+    if (!CON_MAQUETA) return; // ahí la escena es la propia imagen, a sangre
     const escena = $('escena');
     const W = escena.clientWidth; const H = escena.clientHeight;
     if (!W || !H) return;
     const movil = window.matchMedia('(max-width: 760px)').matches;
     const panel = $('panel').getBoundingClientRect();
     const hueco = movil
-      ? { izq: 10, der: 10, arriba: 158, abajo: 172 }
-      : { izq: Math.round(panel.right - escena.getBoundingClientRect().left) + 26, der: 26, arriba: 70, abajo: 84 };
-    const ancho = Math.max(140, W - hueco.izq - hueco.der);
-    const alto = Math.max(180, H - hueco.arriba - hueco.abajo);
-    const proporcion = DATOS.lienzo[0] / DATOS.lienzo[1]; // ancho / alto de la lámina
-    escena.style.setProperty('--cx', `${Math.round(hueco.izq + ancho / 2)}px`);
-    escena.style.setProperty('--cy', `${Math.round(hueco.arriba + alto / 2)}px`);
-    escena.style.setProperty('--lw', `${Math.round(Math.min(ancho, alto * proporcion))}px`);
+      ? { izq: 0, der: 0, arriba: 106, abajo: 174 }
+      : { izq: Math.round(panel.right - escena.getBoundingClientRect().left) + 26, der: 26, arriba: 84, abajo: 84 };
+    const r = repartir(Math.max(140, W - hueco.izq - hueco.der), Math.max(180, H - hueco.arriba - hueco.abajo), movil);
+    const poner = (nombre, v) => escena.style.setProperty(nombre, `${Math.round(v)}px`);
+    poner('--cx', hueco.izq + r.cx); poner('--cy', hueco.arriba + r.cy); poner('--lw', r.lw);
+    poner('--vx', hueco.izq + r.vx); poner('--vy', hueco.arriba + r.vy); poner('--vw', r.vw); poner('--vh', r.vh);
   }
 
   // ── Estados de la página ──────────────────────────────────────────────────
@@ -421,16 +499,18 @@
   function entrar(conVuelo) {
     estado.vista = 'dentro';
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (conVuelo === true && MODELO && !movimientoReducido) volar();
+    const vuela = conVuelo === true && MODELO && !movimientoReducido;
+    if (vuela) volar(); // al aterrizar arranca el recorrido
     pintar();
     $('titulo-dentro').focus({ preventScroll: true });
     cargar('.maqueta-dia, .plano, .sala-mini');
+    if (!vuela) recorrer.empezar();
   }
 
   function salir() {
     if (vuelo) { $('mundo-suelo').getAnimations().forEach((a) => a.cancel()); vuelo.cancel(); aterrizar(); }
+    recorrer.parar();
     estado.vista = 'fuera';
-    elegir(null);
     window.scrollTo({ top: 0, behavior: 'instant' });
     pintar();
     $('entrar').focus({ preventScroll: true });
@@ -499,10 +579,13 @@
 
   function iniciar() {
     montarLista();
-    const maqueta = montarCapa($('zonas-maqueta'), 'maqueta', (p) => p);
-    const plano = montarCapa($('zonas-plano'), 'plano', aPlano);
-    montarRotulos(maqueta.ancho, maqueta.alto);
-    montarPuntos($('zonas-plano'), plano.ancho);
+    recorrer.montar();
+    if (CON_MAQUETA) {
+      const maqueta = montarCapa($('zonas-maqueta'), 'maqueta', (p) => p);
+      const plano = montarCapa($('zonas-plano'), 'plano', aPlano);
+      montarRotulos(maqueta.ancho, maqueta.alto);
+      montarPuntos($('zonas-plano'), plano.ancho);
+    }
     montarSala();
     montarVisita();
     montarModelo();
@@ -513,7 +596,7 @@
 
     // La maqueta no compite con la foto de entrada: se pide cuando la página ya ha cargado
     // (o antes, si alguien se acerca al botón).
-    const precarga = () => { cargar('.maqueta-dia'); prepararSuelo(); };
+    const precarga = () => { cargar('.maqueta-dia, .rec-foto'); prepararSuelo(); };
     if (document.readyState === 'complete') setTimeout(precarga, 300);
     else window.addEventListener('load', () => setTimeout(precarga, 300), { once: true });
     ['pointerenter', 'focus', 'touchstart'].forEach((ev) => $('entrar').addEventListener(ev, precarga, { once: true, passive: true }));
@@ -525,20 +608,18 @@
       b.addEventListener('click', () => ponerLuz(b.dataset.luz));
       b.addEventListener('pointerenter', () => { if (b.dataset.luz === 'noche') cargar('.fuera-noche, .maqueta-noche'); }, { once: true });
     });
-    // Al salir con el ratón de la maqueta o de la lista, se suelta la estancia señalada.
-    [$('lamina'), $('estancias')].forEach((n) => n.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') elegir(null); }));
     document.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Escape' || $('visita').open || $('sala').open || estado.vista !== 'dentro') return;
-      if (estado.activa) elegir(null); else salir();
+      salir();
     });
 
     // Enlace directo a un estado: #dentro, #plano, #noche, #estancia=salon, #sala=salon (sin vuelo)
     const claves = location.hash.slice(1).split('&').filter(Boolean);
     const valor = (k) => (claves.map((c) => c.split('=')).find(([clave]) => clave === k) || [])[1];
-    if (claves.includes('noche')) ponerLuz('noche');
-    if (claves.includes('plano')) ponerModo('plano');
+    if (claves.includes('noche') && CON_MAQUETA) ponerLuz('noche');
+    if (claves.includes('plano') && CON_MAQUETA) ponerModo('plano');
     if (claves.includes('dentro') || claves.includes('plano') || valor('estancia') || valor('sala')) entrar();
-    if (porId(valor('estancia'))) elegir(valor('estancia'));
+    if (porId(valor('estancia'))) recorrer.ir(porId(valor('estancia')));
     if (porId(valor('sala'))) abrirSala(valor('sala'));
     pintar();
   }
