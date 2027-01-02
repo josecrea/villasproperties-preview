@@ -455,7 +455,7 @@ def build_page(city_key, lang):
 
 </main>
 <footer class="footer"></footer>
-<script src="../vp-safe.js?v=202610271905" defer></script><script src="../vp-lead.js?v=202610271905" defer></script><script src="../vp-consent.js?v=202610271905" defer></script><script src="../shell.js?v=202610271905" defer></script><script src="../app.js?v=202610271905" defer></script><script src="../social.js?v=202610271905" defer></script><script src="../market-data.js?v=202610271905" defer></script><script src="../buy.js?v=202610271905" defer></script><script src="../motion.js?v=202610271905" defer></script><script src="../backoffice-auth.js?v=202610271905" defer></script>
+<script src="../vp-safe.js?v=202610271905" defer></script><script src="../vp-lead.js?v=202610271905" defer></script><script src="../vp-consent.js?v=202610271905" defer></script><script src="../shell.js?v=202610271905" defer></script><script src="../app.js?v=202610271905" defer></script><script src="../social.js?v=202610271905" defer></script><script src="../market-data.js?v=202610271905" defer></script><script src="../buy.js?v=202610271905" defer></script><script src="../motion.js?v=202610271905" defer></script>
 </body>
 </html>
 """

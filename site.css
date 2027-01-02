@@ -558,12 +558,9 @@
 .map-chip-in.is-on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .map-chip-in.is-on span{color:rgba(251,250,247,.72)}
 
-/* Móvil: el header suma logo + Menu + Config y se salía 20px. El botón del
-   Back Office se reduce a su icono. */
+/* Móvil: menos aire entre el logo y el botón del menú. */
 @media(max-width:560px){
   .headerin{gap:8px}
-  #mobileAdmin{font-size:0;padding-inline:12px}
-  #mobileAdmin::before{content:"⚙";font-size:13px;letter-spacing:0}
 }
 @media(max-width:700px){
   .map-chip-in{padding:4px 9px;gap:5px;transform:translate(-50%,-50%) scale(.82)}
@@ -798,7 +795,7 @@
   .menu-toggle,.nav .admin,.round{min-height:44px}
   .share-row a,.share-row button,.social-list svg{width:44px;height:44px}
   .bo-photo-actions button{width:34px;height:34px}
-  .vp-auth-logout,#closeAdmin{min-height:40px;padding-inline:14px}
+  #closeAdmin{min-height:40px;padding-inline:14px}
   .leaflet-control-zoom a{width:38px!important;height:38px!important;line-height:38px!important}
   .vw-chip span{padding-block:13px}
   .field input,.field select,.field textarea{min-height:46px;font-size:16px}

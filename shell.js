@@ -1,10 +1,9 @@
 /* Villa's Properties — shell común de todas las páginas.
-   Antes cada página interior traía su propio header recortado: sin logo, sin
-   botón de Back Office y sin gate, así que al navegar desde la home parecía
-   otra web. Aquí vive la ÚNICA definición de cabecera, pie y panel privado.
+   Antes cada página interior traía su propio header recortado, sin
+   logo, así que al navegar desde la home parecía otra web. Aquí vive la ÚNICA
+   definición de cabecera y pie, y del panel del editor, que solo sale en local.
 
-   Debe cargarse ANTES de app.js (que engancha el menú móvil) y backoffice-auth.js
-   (que engancha los botones del gate por id). */
+   Debe cargarse ANTES de app.js (que engancha el menú móvil). */
 (() => {
   'use strict';
 
@@ -116,9 +115,13 @@
           ${NAV.map(([href, label]) => `<a${enlace(href)}${(PROPIAS[href] || href) === active ? ' class="is-current" aria-current="page"' : ''}>${label}</a>`).join('')}
           <a class="advisor"${enlace('valuation.html')}>${T.advisor}</a>
         </nav>${switchHtml}
-        <button class="menu-toggle" id="mobileAdmin" type="button">⚙ Config</button>
       </div>`;
   }
+
+  /* El editor del catálogo solo existe en el ordenador del equipo
+     (`python3 -m http.server` en la raíz). En la web publicada no hay botón,
+     panel ni contraseña: un candado en el navegador no protege nada. */
+  const EN_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 
   const footer = document.querySelector('.footer');
   if (footer) {
@@ -136,16 +139,16 @@
         <div class="footer-bottom">
           <span>© <span id="year">2026</span> Villa's Properties hecho con Amor · <a${enlace('privacy.html')} style="text-decoration:underline">${T.privacy}</a> · <a${enlace('aviso-legal.html')} style="text-decoration:underline">${T.legal}</a></span>
           <span><strong>🕒 Tenerife:</strong> <span id="tenerifeClock">--:--:--</span></span>
-            <button class="admin footer-admin" id="openAdmin" type="button">
+            ${EN_LOCAL ? `<button class="admin footer-admin" id="openAdmin" type="button">
               <span class="footer-admin__t">${T.backoffice}</span>
               <span class="footer-admin__s">${T.restricted}</span>
-            </button>
+            </button>` : ''}
         </div>
       </div>`;
   }
 
-  /* Panel privado: mismo Back Office en todas las páginas, tras el gate. */
-  if (!document.getElementById('adminPanel')) {
+  /* Panel del editor: mismo Back Office en todas las páginas, solo en local. */
+  if (EN_LOCAL && !document.getElementById('adminPanel')) {
     document.body.insertAdjacentHTML('beforeend', `
       <div class="overlay" id="overlay"></div>
       <aside class="adminpanel" id="adminPanel">
@@ -173,11 +176,9 @@
   }
 
   /* El editor del catálogo (backoffice.js + el catálogo) pesa ~28 KB y solo lo
-     usa el equipo: se carga cuando el panel se abre de verdad, no en cada
-     visita. Escuchamos la clase del panel porque el gate corta el clic en fase
-     de captura y no llegaría a un listener nuestro. */
+     usa el equipo: se carga al abrir el panel por primera vez. */
   const panel = document.getElementById('adminPanel');
-  if (panel) {
+  if (EN_LOCAL && panel) {
     let loaded = false;
     const load = (src) => new Promise((resolve) => {
       if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
@@ -187,20 +188,17 @@
       el.onerror = resolve;
       document.body.appendChild(el);
     });
-    new MutationObserver(async () => {
-      if (loaded || !panel.classList.contains('open')) return;
+    document.getElementById('openAdmin')?.addEventListener('click', async () => {
+      document.getElementById('overlay')?.classList.add('open');
+      panel.classList.add('open');
+      if (loaded) return;
       loaded = true;
       await load(`${ISLAND_BASE}vp-safe.js`);
       await load(`${ISLAND_BASE}vp-store.js`);
       await load(`${ISLAND_BASE}properties-data.js`);
-      await load(`${ISLAND_BASE}vp-publish.js`);
-      await load(`${ISLAND_BASE}bo-blog.js`);
-      await load(`${ISLAND_BASE}backoffice.js`);
-    }).observe(panel, { attributes: true, attributeFilter: ['class'] });
-  }
-
-  /* El CSS del gate solo estaba enlazado en la home. */
-  if (!document.querySelector(`link[href="${ISLAND_BASE}backoffice-auth.css"]`)) {
-    document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `${ISLAND_BASE}backoffice-auth.css` }));
+      await load(`${ISLAND_BASE}tools/backoffice/vp-publish.js`);
+      await load(`${ISLAND_BASE}tools/backoffice/bo-blog.js`);
+      await load(`${ISLAND_BASE}tools/backoffice/backoffice.js`);
+    });
   }
 })();

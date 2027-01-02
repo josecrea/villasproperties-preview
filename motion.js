@@ -2,7 +2,7 @@
    Progress-based choreography (not just entry triggers):
    kinetic hero, dynamic header per scene, typography drift, reveal families,
    scroll-linked parallax. Responsive / reduced-motion / save-data aware.
-   Never interferes with app.js or backoffice-auth.js. */
+   Never interferes with app.js. */
 (() => {
   'use strict';
   const root = document.documentElement;
