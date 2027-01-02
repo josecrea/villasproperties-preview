@@ -6,8 +6,10 @@ Página de una sola pantalla por vivienda: `por-dentro/<slug>.html`. Se llega de
 1. **Por fuera:** una foto de la ficha a toda pantalla, con el título y las cifras.
 2. **Vuelo:** la cámara baja sobre un modelo 3D de la vivienda (muros levantados desde el plano)
    y aterriza sobre la maqueta.
-3. **Por dentro:** la maqueta amueblada, a pantalla completa y siempre en vertical. Cada estancia
-   lleva su nombre; al pulsarla se abre su foto a pantalla completa.
+3. **Por dentro:** la maqueta amueblada, siempre en vertical, y a su lado (en el móvil, encima) el
+   recorrido por las estancias, en vídeo o con las fotos. Van unidos (orden de Jose, 2-ene-2027): la
+   maqueta o el plano iluminan la estancia que se está viendo, y pulsar una estancia lleva el
+   recorrido a ella. «Ampliar» abre la foto a pantalla completa.
 4. **Maqueta / Plano** y **Día / Noche.**
 5. **Pedir visita:** día y mañana o tarde → WhatsApp con el mensaje escrito. No guarda datos.
 6. **El pie:** debajo de todo, el logotipo y dónde está: la isla y el sur ampliado con la zona marcada. Sale solo
@@ -18,11 +20,12 @@ Página de una sola pantalla por vivienda: `por-dentro/<slug>.html`. Se llega de
 | | Con maqueta (completa) | Sin maqueta («recorrido») |
 |---|---|---|
 | Qué hace falta | Boceto de la distribución, a mano | Solo las fotos de la ficha |
-| Por dentro se ve | Vuelo 3D, maqueta, plano, día y noche | Las estancias, una tras otra, a pantalla completa |
+| Por dentro se ve | Vuelo 3D, maqueta o plano unidos al recorrido, día y noche | Las estancias, una tras otra, a pantalla completa |
 | Coste | Créditos de la maqueta | Cero con fotos; 6,25 créditos por estancia con vídeo (2-ene-2027) |
 
 Cuando llega el boceto, se añaden `maqueta`, `plano` y `fuera.noche` al JSON (y las zonas de cada
-estancia) y la página pasa sola a la completa.
+estancia) y la página pasa sola a la completa. El vídeo que ya tuviera se queda y se une al plano.
+El vídeo se pone igual en las dos versiones: `preparar-por-dentro.js <slug> --video <carpeta>`.
 
 ## La rutina: una vivienda nueva sin boceto
 
@@ -135,8 +138,8 @@ mano y manda la foto). Sin boceto no hay maqueta ni plano: la distribución no s
 
 | Vivienda | Estado |
 |---|---|
-| `costa-adeje-torviscas` | Hecha, con entorno (jardín y piscina por el lado de la terraza). |
-| `las-chafiras-biltmore` | Hecha, sin entorno. Maqueta aprobada por Jose y publicada el 1-ene-2027. Contorno del recorte: `[[41,51],[547,51],[552,218],[864,218],[884,1496],[863,1549],[28,1549],[21,1496],[24,1060],[36,600]]`. El lavadero no es pulsable: no hay foto. |
+| `costa-adeje-torviscas` | Hecha, con entorno (jardín y piscina por el lado de la terraza) y recorrido en vídeo: los seis planos de nov-2026 (`~/villas-insta360/2026-11-13-telegram/videos/higgsfield/foto-*.mp4`), recortados un 7 % por el filo de la foto. |
+| `las-chafiras-biltmore` | Hecha, sin entorno, recorrido con fotos (su vídeo montado lleva rótulos grabados: no sirve aquí). Maqueta aprobada por Jose y publicada el 1-ene-2027. Contorno del recorte: `[[41,51],[547,51],[552,218],[864,218],[884,1496],[863,1549],[28,1549],[21,1496],[24,1060],[36,600]]`. El lavadero no es pulsable: no hay foto. |
 | `los-abrigos-granadilla` | Sin maqueta, con recorrido en vídeo (7 estancias). |
 | `casco-adeje-la-paz` | Sin maqueta, con las fotos reales (la ficha tiene también las decoradas). |
 | `cabo-blanco-arona`, `el-fraile-2hab`, `el-fraile-loft` | Sin maqueta, con fotos. Parecen llevar decoración virtual y la página lo dice; lo confirma Jose. |

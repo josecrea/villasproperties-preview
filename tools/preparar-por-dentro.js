@@ -155,14 +155,16 @@ function ponerVideo(slug, dir) {
 
   d.recorrido = { video: 'recorrido.mp4', cartel: 'recorrido-cartel.webp', ancho, alto };
   d.estancias = d.estancias.map((e, i) => ({ ...e, segundo: Math.round((i * FOTOGRAMAS * 1000) / FPS) / 1000 }));
-  fs.writeFileSync(ficheroDatos(slug), `${JSON.stringify(d, null, 1)}\n`);
+  /* Cada JSON conserva su sangría: así el cambio que se revisa es solo el vídeo. */
+  const sangria = (fs.readFileSync(ficheroDatos(slug), 'utf8').match(/^\{\n( +)/) || [, ' '])[1].length;
+  fs.writeFileSync(ficheroDatos(slug), `${JSON.stringify(d, null, sangria)}\n`);
   console.log(`[preparar] ${slug}: vídeo de ${d.estancias.length} estancias, ${(fs.statSync(salida).size / 1e6).toFixed(1)} MB`);
 }
 
 function estado() {
   enVenta.forEach((p) => {
     const d = fs.existsSync(ficheroDatos(p.slug)) ? leer(ficheroDatos(p.slug)) : null;
-    const que = !d ? 'FALTA' : d.maqueta ? 'completa (maqueta y plano)' : d.recorrido ? 'recorrido en vídeo; sin boceto' : 'recorrido con fotos; sin vídeo ni boceto';
+    const que = !d ? 'FALTA' : d.maqueta ? `completa (maqueta y plano, recorrido ${d.recorrido ? 'en vídeo' : 'con fotos'})` : d.recorrido ? 'recorrido en vídeo; sin boceto' : 'recorrido con fotos; sin vídeo ni boceto';
     console.log(`${p.slug.padEnd(26)} ${que}`);
   });
 }

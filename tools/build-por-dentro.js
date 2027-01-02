@@ -3,9 +3,10 @@
  *
  * QUÉ ES
  * ------
- * Una página de una sola pantalla por vivienda: foto a sangre → maqueta amueblada sin
- * techo → estancias con su nombre sobre la maqueta, que se iluminan y se abren a pantalla
- * completa → plano → día/noche → pedir visita.
+ * Una página de una sola pantalla por vivienda: foto a sangre → maqueta amueblada sin techo y,
+ * a su lado, el recorrido por las estancias. Van juntos: la maqueta (o el plano) ilumina la
+ * estancia que se está viendo, y pulsar una lleva el recorrido a ella. Cada estancia se abre a
+ * pantalla completa → día/noche → pedir visita.
  * A ella se llega desde el botón «Ver la vivienda por dentro» de la ficha
  * (tools/build-fichas.js lo pinta en el HTML y property.js en la ficha interactiva,
  * los dos solo si existe tools/por-dentro/<slug>.json).
@@ -23,9 +24,9 @@
  * DOS VERSIONES
  * -------------
  *   · con maqueta: hace falta el boceto de la distribución. Es la completa.
- *   · sin maqueta («recorrido»): solo fotos de la ficha. En lugar de la maqueta, las estancias
- *     pasan una tras otra a pantalla completa, con el vídeo hecho desde esas mismas fotos
- *     (sección «recorrido») o, si no lo hay, con las fotos y un acercamiento lento.
+ *   · sin maqueta («recorrido»): solo fotos de la ficha. El recorrido ocupa toda la pantalla.
+ *     En las dos, el recorrido es el vídeo hecho desde las fotos de la ficha (sección
+ *     «recorrido») o, si no lo hay, las propias fotos con un acercamiento lento.
  *     La prepara tools/preparar-por-dentro.js. El día que llegue el boceto, se añaden
  *     «maqueta» y «plano» al JSON y la página pasa sola a la versión completa.
  * En el JSON no va ninguna cifra de la vivienda: el plano es orientativo y sin escala,
@@ -123,17 +124,21 @@ function pie(p) {
 </footer>`;
 }
 
-/* Lo que cambia entre las dos versiones: la escena, la barra, el panel y el aviso. */
-function piezasSinMaqueta(p, d, img) {
+/* El recorrido: la foto de la estancia y, encima, el vídeo si lo hay. */
+function recorrido(d, img) {
   const primera = d.estancias[0];
   const video = d.recorrido ? `
       <video class="rec-video" id="rec-video" data-src="${img}/${E(d.recorrido.video)}" poster="${img}/${E(d.recorrido.cartel)}" width="${d.recorrido.ancho}" height="${d.recorrido.alto}" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>` : '';
+  return `<img class="rec-foto" id="rec-foto" data-src="${img}/${E(primera.fotoGrande)}" width="1500" height="1125" decoding="async" alt="${E(primera.alt)}">${video}`;
+}
+
+/* Lo que cambia entre las dos versiones: la escena, la barra, el panel y el aviso. */
+function piezasSinMaqueta(p, d, img) {
   return {
     escena: `    <div class="escena recorrido" id="escena">
-      <img class="rec-foto" id="rec-foto" data-src="${img}/${E(primera.fotoGrande)}" width="1500" height="1125" decoding="async" alt="${E(primera.alt)}">${video}
+      ${recorrido(d, img)}
     </div>`,
     pista: 'Las estancias van pasando solas. Pulsa una para verla a pantalla completa.',
-    estancia: '',
     aviso: `${d.recorrido ? 'Recorrido animado a partir de las fotos de la ficha: el movimiento de cámara es un efecto.' : 'Recorrido hecho con las fotos de la ficha.'}${d.decoracionVirtual ? ' Parte de la decoración es virtual.' : ''}`,
     barra: `<div class="barra" role="group" aria-label="Recorrido">
   <div class="par"><button type="button" id="rec-pausa">Pausar</button></div>
@@ -162,8 +167,6 @@ function pagina(p, d) {
   const datos = {
     vivienda: { ref: p.ref, titulo: p.title, zona: p.zone, precio: euro(p.price), whatsapp: WA },
     lienzo: conMaqueta ? d.maqueta.lienzo : undefined,
-    /* Sin maqueta: el recorrido. «video» puede no venir; entonces pasan las fotos. */
-    recorrido: conMaqueta ? undefined : { video: Boolean(d.recorrido) },
     /* La imagen con entorno también hace de suelo durante el vuelo. */
     entorno: mc ? { marco: mc, dia: `${img}/${d.maqueta.dia}`, noche: `${img}/${d.maqueta.noche}` } : null,
     plano: !conMaqueta ? undefined : { pxPorMetro: d.plano.pxPorMetro, x0: d.plano.x0, y0: d.plano.y0, yMin: d.plano.yMin },
@@ -172,12 +175,12 @@ function pagina(p, d) {
     modelo: conMaqueta && d.modelo ? { ...d.modelo, '//': undefined, lienzo: d.maqueta.lienzo } : null,
     estancias: d.estancias.map((e) => ({ id: e.id, nombre: e.nombre, texto: e.texto, foto: `${img}/${e.foto}`, fotoGrande: `${img}/${e.fotoGrande}`, alt: e.alt, maqueta: e.maqueta, plano: e.plano,
       /* Opcionales: dónde va el rótulo (lienzo de la maqueta) y el punto (metros del plano), si en el centro estorban. */
-      rotulo: e.rotulo, punto: e.punto, segundo: conMaqueta ? undefined : e.segundo })),
+      rotulo: e.rotulo, punto: e.punto, segundo: e.segundo })),
   };
   /* «</» no puede aparecer dentro de un <script>: se escapa al volcar el JSON. */
   const json = JSON.stringify(datos).replace(/</g, '\\u003c');
   const t = `${p.titleShort}, por dentro | Villa’s`;
-  const desc = `${p.titleShort} (${p.zone}), estancia por estancia: ${conMaqueta ? 'maqueta amueblada, plano orientativo y fotos' : 'recorrido y fotos'}. Ref. ${p.ref}.`;
+  const desc = `${p.titleShort} (${p.zone}), estancia por estancia: ${conMaqueta ? 'maqueta amueblada, plano orientativo y recorrido' : 'recorrido y fotos'}. Ref. ${p.ref}.`;
   const sin = conMaqueta ? null : piezasSinMaqueta(p, d, img);
 
   return `<!doctype html>
@@ -240,6 +243,19 @@ ${sin ? sin.escena : `    <div class="escena" id="escena">
         <svg class="zonas zonas-plano" id="zonas-plano" viewBox="0 0 ${d.plano.lienzo[0]} ${d.plano.lienzo[1]}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
         <div class="rotulos" id="rotulos"></div>
       </div>
+      <div class="visor" id="visor">
+      ${recorrido(d, img)}
+        <div class="visor-pie">
+          <div>
+            <h3 id="visor-nombre">${E(d.estancias[0].nombre)}</h3>
+            <p id="visor-texto">${E(d.estancias[0].texto)}</p>
+          </div>
+          <div class="visor-mandos">
+            <button type="button" id="rec-pausa">Pausar</button>
+            <button type="button" id="visor-abrir">Ampliar</button>
+          </div>
+        </div>
+      </div>
     </div>`}
 
     <aside class="panel" id="panel">
@@ -253,26 +269,16 @@ ${sin ? sin.escena : `    <div class="escena" id="escena">
       <p class="todo-visto" id="todo-visto" hidden>Ya la conoces por dentro. <button class="enlace" type="button" id="visita-final">¿La vemos en persona?</button></p>
       <div class="detalle" aria-live="polite">
         <div class="resumen" id="resumen">
-          <p class="pista">${sin ? sin.pista : 'Pulsa una estancia para verla por dentro.'}</p>
+          <p class="pista">${sin ? sin.pista : 'Pulsa una estancia, aquí o en la maqueta, y el recorrido te lleva a ella.'}</p>
           <dl class="datos">
   ${resumen.map(([k, v]) => `          <div><dt>${E(k)}</dt><dd>${E(v)}</dd></div>`).join('\n')}
           </dl>
           <p class="a-ficha"><a class="enlace" href="${ficha}">Ver la ficha completa</a></p>
           <p class="a-ficha"><a class="enlace" href="#donde">Dónde está</a></p>
-        </div>${sin ? sin.estancia : `
-        <figure class="estancia" id="estancia" hidden>
-          <button class="ampliar" type="button" id="sala-ampliar" aria-label="Ver la foto a pantalla completa">
-            <img id="estancia-foto" src="${img}/${E(d.estancias[0].foto)}" width="900" height="675" loading="lazy" decoding="async" alt="${E(d.estancias[0].alt)}">
-          </button>
-          <figcaption>
-            <h3 id="estancia-nombre"></h3>
-            <p id="estancia-texto"></p>
-            <p class="fuente">Foto de la ficha. Púlsala para verla a pantalla completa.</p>
-          </figcaption>
-        </figure>`}
+        </div>
       </div>
     </aside>
-    <p class="aviso">${sin ? sin.aviso : `${mc ? 'Maqueta y jardín ilustrativos, y plano orientativo, sin escala: la distribución, las medidas y la posición dentro de la urbanización pueden variar. No se representan las viviendas colindantes.' : 'Maqueta ilustrativa y plano orientativo, sin escala: la distribución y las medidas pueden variar.'} Los muebles se han tomado de las fotos de la ficha.`}</p>
+    <p class="aviso">${sin ? sin.aviso : `${mc ? 'Maqueta y jardín ilustrativos, y plano orientativo, sin escala: la distribución, las medidas y la posición dentro de la urbanización pueden variar. No se representan las viviendas colindantes.' : 'Maqueta ilustrativa y plano orientativo, sin escala: la distribución y las medidas pueden variar.'} ${d.recorrido ? 'Los muebles y el vídeo se han hecho a partir' : 'Los muebles se han tomado'} de las fotos de la ficha.`}</p>
   </section>
 </main>
 
